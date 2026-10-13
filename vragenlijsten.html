@@ -99,7 +99,7 @@ const PRES='https://docs.google.com/presentation/d/1RQjdduhBiYblow0iDCNxvmMl9CbA
 /* Catalogus. Uitleg, subschalen, doelgroep, "aanrader" en indicaties = intern overzicht van de praktijk (sept. 2026).
    Uitgever/licentie/links = opgezocht 21/09/2026 op de officiële sites (zie Notion-database "Vragenlijsten").
    status: online | papier (officiële pdf gratis) | comm (commercieel, via uitgever) | vrij | aanvraag */
-const DOMEINEN=['ADHD','Autisme','Functioneren / beperkingen','Omgaan met problemen / coping','PTSS','Symptoominventarisatie'];
+const DOMEINEN=['ADHD','Autisme','Functioneren / beperkingen','Slaap','Omgaan met problemen / coping','PTSS','Symptoominventarisatie'];
 const V=[
  {d:'ADHD',naam:'Vanderbilt',vol:'NICHQ Vanderbilt Assessment Scales (NL)',dg:['kind','jong'],lt:'6-12 jaar (ouder & leerkracht)',status:'online',
   uitleg:'Initiële beoordeling en follow-up, versie voor ouder en leerkracht. Scoring en screeningcriteria automatisch.',
@@ -139,6 +139,12 @@ const V=[
   indic:'Score 0–100 (hergecodeerde som / 36) met bevolkingspercentiel volgens tabel 6.2 van de WHO-handleiding.',
   acts:[{l:'Openen (dashboard)',u:'whodas-vragenlijsten.html',p:1}],
   bron:'© World Health Organization 2010; publiek domein, tekst niet wijzigen.'},
+ {d:'Slaap',naam:'CSHQ',vol:'Child\'s Sleep Habits Questionnaire — Slaapgewoonten Vragenlijst, ouderversie (NL, VUmc 2006)',dg:['kind'],lt:'kinderen ± 4-12 jaar (ouder vult in)',aanr:'x',status:'online',
+  uitleg:'Slaapgewoonten en slaapproblemen van het kind in de afgelopen (normale) week: 33 items (Meestal/Soms/Zelden + kolom Probleem?) over bedtijd, slaapgedrag, nachtelijk ontwaken, ochtend en slaperigheid overdag, plus bedtijd, slaapduur, wektijd en een rapportcijfer. Invullink voor de ouder; scoring enkel bij de behandelaar.',
+  sub:['verzet bij bedtijd','vertraagd inslapen','slaapduur','slaapangst','nachtelijk ontwaken','parasomnieën','slaapgebonden ademhaling','slaperigheid overdag'],
+  indic:'Owens et al. (2000): totaalscore ≥ 41 (bereik 33-99) = klinisch afkappunt (sensitiviteit 0,80, specificiteit 0,72). Nederlandse validatie: Waumans et al., Sleep 2010.',
+  acts:[{l:'Openen (dashboard)',u:'cshq-vragenlijst.html',p:1},{l:'JGZ-richtlijn Gezonde slaap (NJi)',u:'https://www.nji.nl/richtlijnen/jgz-richtlijn-gezonde-slaap-en-slaapproblemen-bij-kinderen'}],
+  bron:'© Judith A. Owens, MD, MPH; Nederlandse versie augustus 2006, VUmc Amsterdam (dr. R. van Litsenburg), vertaald met toestemming; overgenomen uit de JGZ-richtlijn. Bij publicatie vermelden: Waumans et al., Sleep 2010;33(6):841-845.'},
  {d:'Autisme',naam:'EQ',vol:'Empathiequotiënt',dg:['volw'],aanr:'x',status:'aanvraag',
   uitleg:'Best af te nemen samen met SQ en AQ.',indic:'Indicatie ASS: 30 of lager (intern overzicht).',
   acts:[{l:'Extra uitleg (presentatie)',u:PRES},{l:'Groen et al. 2015 (open access)',u:'https://link.springer.com/article/10.1007/s10803-015-2448-z'}],

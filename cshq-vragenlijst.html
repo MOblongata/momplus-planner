@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Slaapgewoonten kind (CSHQ)</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light;--ind:#4f46e5;--ind-d:#4338ca;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#1a1a1a;background:#f0f2f5;min-height:100vh;}
+button{font-family:inherit;}
+/* ===== Auth overlay (arts-modus) ===== */
+.auth-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+.auth-card{background:#fff;border-radius:14px;padding:30px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.2);}
+.auth-card h1{font-size:22px;font-weight:700;color:#1f2937;margin-bottom:6px;text-align:center;}
+.auth-card .sub{font-size:13px;color:#6b7280;text-align:center;margin-bottom:22px;line-height:1.5;}
+.auth-card label{display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;}
+.auth-card input{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px;font-family:inherit;}
+.auth-card input:focus{outline:none;border-color:var(--ind);box-shadow:0 0 0 3px rgba(79,70,229,.15);}
+.auth-card .btn-auth{width:100%;background:var(--ind);color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;}
+.auth-card .btn-auth:hover{background:var(--ind-d);}.auth-card .btn-auth:disabled{opacity:.6;cursor:wait;}
+.auth-card .msg{padding:9px 12px;border-radius:7px;font-size:12px;margin-bottom:10px;}
+.auth-card .msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+/* ===== Frame ===== */
+.wrap{max-width:920px;margin:0 auto;padding:22px;}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.brand{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:-.4px;}
+.brand .accent{color:var(--ind);}
+.brand-sub{display:block;font-size:11.5px;color:#9ca3af;font-weight:500;margin-top:2px;}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.back-link{font-size:12.5px;color:#6b7280;text-decoration:none;padding:7px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;cursor:pointer;}
+.back-link:hover{background:#f9fafb;color:var(--ind);border-color:#c7d2fe;}
+.user-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;background:#ede9fe;color:#6d28d9;border-radius:18px;font-size:12.5px;font-weight:600;}
+.user-pill .dot{width:8px;height:8px;border-radius:50%;background:#10b981;}
+.btn-logout{background:#fff;border:1px solid #e5e7eb;color:#6b7280;padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer;}
+.btn-logout:hover{background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+.btn{padding:9px 15px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
+.btn-primary{background:var(--ind);color:#fff;}.btn-primary:hover{background:var(--ind-d);}
+.btn-ghost{background:#fff;border:1px solid #e5e7eb;color:#374151;}.btn-ghost:hover{background:#f9fafb;}
+.btn:disabled{opacity:.55;cursor:wait;}
+.banner{border-radius:9px;padding:11px 14px;font-size:12.5px;line-height:1.55;margin-bottom:14px;}
+.banner.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.banner.warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;}
+.banner.err{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;}
+.banner.ok{background:#dcfce7;border:1px solid #86efac;color:#166534;}
+/* ===== Dashboard-kaarten ===== */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.card{background:#fff;border-radius:13px;padding:18px;border:1px solid #e0e7ff;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.card h3{font-size:15px;font-weight:700;color:#1f2937;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.card .card-sub{font-size:12px;color:#6b7280;margin-bottom:13px;line-height:1.45;}
+.card .acts{display:flex;gap:8px;flex-wrap:wrap;}
+.card .acts .btn{font-size:12.5px;padding:8px 12px;}
+.linkbox{background:#fff;border-radius:13px;padding:16px 18px;border:1px solid #e0e7ff;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:16px;}
+.linkbox h3{font-size:14px;font-weight:700;color:#1f2937;margin-bottom:8px;}
+.linkbox p{font-size:12.5px;color:#6b7280;margin-bottom:10px;line-height:1.5;}
+.linkbox input{border:1px solid #e5e7eb;border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:inherit;width:100%;max-width:340px;}
+.linkbox input:focus{outline:none;border-color:var(--ind);}
+.mailpanel{background:#fff;border-radius:13px;padding:16px 18px;border:1px solid #c7d2fe;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:16px;}
+.mailpanel h3{font-size:14px;font-weight:700;color:#1f2937;margin-bottom:8px;}
+.mailpanel label{display:block;font-size:12px;color:#6b7280;margin:8px 0 4px;}
+.mailpanel input{border:1px solid #e5e7eb;border-radius:8px;padding:9px 11px;font-size:13.5px;font-family:inherit;width:100%;}
+.mailpanel input:focus{outline:none;border-color:var(--ind);}
+.mailpanel textarea{min-height:230px;background:#fff;}
+.mailpanel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+.mailpanel .klein{font-size:11.5px;color:#6b7280;}
+.linkurl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+.linkurl code{font-size:11px;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:7px;padding:8px 10px;word-break:break-all;flex:1;min-width:220px;color:#374151;}
+/* ===== Formulier ===== */
+.fcard{background:#fff;border-radius:13px;border:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,.05);padding:20px;margin-bottom:16px;}
+.f-title{font-size:19px;font-weight:800;color:#1f2937;letter-spacing:-.3px;margin-bottom:2px;}
+.f-praktijk{font-size:12.5px;color:#6b7280;margin-bottom:16px;}
+.kop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.kop-grid .veld.breed{grid-column:1/-1;}
+.veld label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px;}
+.veld label .req{color:#dc2626;}
+.veld input{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit;background:#fafafa;}
+.veld input:focus{outline:none;border-color:var(--ind);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12);}
+.veld.missend input{border-color:#f87171;background:#fef2f2;}
+.instructies{background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:13px 15px;font-size:13px;line-height:1.6;color:#3730a3;margin:16px 0;}
+.instructies b{color:#312e81;}
+/* medicatievraag */
+.medvraag{border:2px solid #fbbf24;background:#fffbeb;border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.medvraag.missend{border-color:#f87171;background:#fef2f2;}
+.medvraag .mv-q{font-weight:700;font-size:13.5px;color:#78350f;margin-bottom:9px;}
+.medvraag .mv-opts{display:flex;gap:8px;flex-wrap:wrap;}
+.medvraag label{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #e5e7eb;border-radius:9px;padding:8px 13px;font-size:13px;cursor:pointer;user-select:none;}
+.medvraag label:has(input:checked){border-color:var(--ind);background:#eef2ff;color:#3730a3;font-weight:600;}
+.medvraag input{accent-color:var(--ind);}
+/* items */
+.sectie-kop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 4px;flex-wrap:wrap;}
+.sectie-kop h2{font-size:15px;font-weight:800;color:#1f2937;}
+.sectie-kop .schaal-uitleg{font-size:11.5px;color:#6b7280;}
+.subsectie{font-size:12.5px;font-weight:700;color:#6d28d9;margin:14px 0 2px;font-style:italic;}
+.kolomkop{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--ncols,4),74px);gap:6px;padding:6px 10px 4px;font-size:10.5px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:#f0f2f5;z-index:5;}
+.kolomkop span{text-align:center;line-height:1.25;}
+.item{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--ncols,4),74px);gap:6px;align-items:center;background:#fff;border:1px solid #eef0f4;border-radius:10px;padding:9px 10px;margin-bottom:6px;}
+.item.beantwoord{border-color:#bbf7d0;background:#fbfefc;}
+.item.missend{border-color:#f87171;background:#fef2f2;}
+.item .itxt{font-size:13.2px;line-height:1.45;color:#1f2937;}
+.item .itxt .inr{font-weight:700;color:#6b7280;margin-right:5px;}
+.opt{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid #e5e7eb;border-radius:8px;padding:6px 2px 5px;cursor:pointer;user-select:none;background:#fafafa;min-height:46px;justify-content:center;}
+.opt:hover{border-color:#c7d2fe;background:#fff;}
+.opt input{accent-color:var(--ind);margin:0;}
+.opt .olbl{font-size:9.5px;color:#6b7280;line-height:1.1;text-align:center;}
+.opt .onr{font-size:11px;font-weight:700;color:#374151;line-height:1;}
+.opt:has(input:checked){border-color:var(--ind);background:#eef2ff;}
+.opt:has(input:checked) .onr,.opt:has(input:checked) .olbl{color:#3730a3;}
+/* bijwerkingen */
+.bw-kop{font-weight:700;font-size:13.5px;color:#1f2937;margin:4px 0 2px;}
+.bw-kolomvraag{font-size:12px;color:#6b7280;margin-bottom:8px;}
+textarea{width:100%;border:1px solid #e5e7eb;border-radius:9px;padding:10px 12px;font-size:13.5px;font-family:inherit;background:#fafafa;resize:vertical;min-height:84px;}
+textarea:focus{outline:none;border-color:var(--ind);background:#fff;}
+/* score */
+.scoreblok{background:#fff;border:2px solid var(--ind);border-radius:13px;padding:18px 20px;margin:18px 0;}
+.scoreblok h2{font-size:15px;font-weight:800;color:#312e81;margin-bottom:3px;}
+.scoreblok .sb-sub{font-size:11.5px;color:#6b7280;margin-bottom:13px;}
+.sb-tabel{width:100%;border-collapse:collapse;font-size:12.8px;margin-bottom:13px;}
+.sb-tabel td{padding:6px 8px;border-bottom:1px solid #f3f4f6;}
+.sb-tabel td:last-child{text-align:right;font-weight:700;color:#1f2937;white-space:nowrap;}
+.crit{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border-radius:8px;margin-bottom:5px;font-size:12.8px;}
+.crit.ja{background:#fef3c7;border:1px solid #fcd34d;}
+.crit.nee{background:#f9fafb;border:1px solid #eef0f4;color:#6b7280;}
+.crit .cv{font-weight:800;white-space:nowrap;}
+.crit.ja .cv{color:#92400e;}.crit.nee .cv{color:#9ca3af;}
+.crit .cd{font-size:11px;color:#9ca3af;display:block;margin-top:1px;}
+.score-noot{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 11px;line-height:1.5;}
+/* verzendbalk */
+.verzendbalk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0;}
+.verzendbalk .btn-verzend{font-size:14.5px;padding:12px 22px;}
+.klein{font-size:11.5px;color:#9ca3af;line-height:1.55;}
+.footer-teksten{margin-top:26px;border-top:1px solid #e5e7eb;padding-top:14px;display:flex;flex-direction:column;gap:8px;}
+/* bevestiging */
+.done-card{background:#fff;border-radius:14px;padding:38px 30px;text-align:center;max-width:520px;margin:60px auto;box-shadow:0 8px 30px rgba(0,0,0,.08);}
+.done-card .big{font-size:44px;margin-bottom:12px;}
+.done-card h2{font-size:19px;color:#1f2937;margin-bottom:9px;}
+.done-card p{font-size:13.5px;color:#6b7280;line-height:1.6;}
+@media(max-width:680px){
+  .cards{grid-template-columns:1fr;}
+  .kop-grid{grid-template-columns:1fr;}
+  .kolomkop{display:none;}
+  .item{grid-template-columns:1fr;gap:8px;}
+  .item .opts-rij{display:grid;grid-template-columns:repeat(var(--ncols,4),1fr);gap:6px;}
+  .opt{min-height:44px;}
+}
+@media(min-width:681px){.item .opts-rij{display:contents;}}
+/* ===== PRINT ===== */
+#print-area{display:none;}
+@media print{
+  body{background:#fff;}
+  body.printing > :not(#print-area){display:none !important;}
+  body.printing #print-area{display:block;}
+  @page{size:A4;margin:12mm 13mm;}
+  #print-area{font-family:Georgia,'Times New Roman',serif;color:#000;font-size:10.2pt;line-height:1.3;}
+  .p-band{background:#000;color:#fff;font-family:-apple-system,'Segoe UI',sans-serif;font-weight:700;text-align:center;padding:4pt 8pt;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .p-kop{margin:7pt 0 4pt;font-size:10pt;}
+  .p-kop .p-veld{display:inline-block;margin-right:14pt;margin-bottom:3pt;}
+  .p-kop .p-lijn{display:inline-block;border-bottom:1px solid #000;min-width:110pt;padding:0 3pt;font-weight:700;}
+  .p-instr{margin:5pt 0;font-size:9.6pt;}
+  .p-med{margin:5pt 0 7pt;font-weight:700;font-size:9.8pt;}
+  .p-med .p-chk{font-family:'Segoe UI Symbol',sans-serif;margin:0 3pt 0 10pt;}
+  table.p-items{width:100%;border-collapse:collapse;margin-top:4pt;}
+  table.p-items th{border-bottom:1.5pt solid #000;font-size:8.6pt;text-align:center;padding:2pt 3pt;font-family:-apple-system,'Segoe UI',sans-serif;}
+  table.p-items th:first-child{text-align:left;font-size:9.5pt;}
+  table.p-items td{border-bottom:.5pt solid #999;padding:2.6pt 3pt;vertical-align:top;}
+  table.p-items td.p-c{text-align:center;width:34pt;font-size:9.5pt;}
+  table.p-items td.p-c .sel{display:inline-block;background:#000;color:#fff;border-radius:50%;width:12pt;height:12pt;line-height:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .p-sectie{font-style:italic;font-weight:700;padding-top:5pt;}
+  .p-office{border:1.5pt solid #000;padding:7pt 10pt;margin-top:9pt;page-break-inside:avoid;}
+  .p-office h4{font-family:-apple-system,'Segoe UI',sans-serif;font-size:10pt;margin-bottom:4pt;}
+  .p-office div{margin:3pt 0;font-size:9.6pt;}
+  .p-office .p-l{display:inline-block;border-bottom:1px solid #000;min-width:70pt;padding:0 4pt;font-weight:700;}
+  .p-voet{margin-top:8pt;font-size:7.8pt;color:#333;}
+  .p-opm{margin-top:6pt;font-size:9.6pt;}
+  .p-opm .p-schrijf{border-bottom:.5pt solid #999;height:13pt;margin-top:5pt;}
+  .p-breek{page-break-before:always;}
+}
+/* CSHQ-specifiek: 3 antwoordkolommen + kolom "Probleem?" */
+.kolomkop.met-prob,.item.met-prob{grid-template-columns:minmax(0,1fr) repeat(3,74px) 168px;}
+.kolomkop.zonder-prob,.item.zonder-prob{grid-template-columns:minmax(0,1fr) repeat(3,74px);}
+.prob{display:flex;gap:4px;justify-content:center;align-items:center;border-left:1px dashed #e5e7eb;padding-left:8px;}
+.prob label{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #e5e7eb;border-radius:7px;padding:5px 7px;font-size:11px;color:#6b7280;cursor:pointer;user-select:none;background:#fafafa;white-space:nowrap;}
+.prob label:hover{border-color:#c7d2fe;background:#fff;}
+.prob input{accent-color:#b45309;margin:0;width:12px;height:12px;}
+.prob label:has(input:checked){border-color:#b45309;background:#fff7ed;color:#9a3412;font-weight:600;}
+.prob label.nvt:has(input:checked){border-color:#6b7280;background:#e5e7eb;color:#374151;}
+.prob label.nee:has(input:checked){border-color:#16a34a;background:#f0fdf4;color:#166534;}
+.sectie-intro{font-size:13px;color:#4b5563;line-height:1.55;margin:4px 0 10px;}
+.stam{font-size:13px;font-weight:600;color:#374151;margin:14px 0 6px;font-style:italic;}
+.open-rij{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;align-items:center;background:#fff;border:1px solid #eef0f4;border-radius:10px;padding:10px 12px;margin:6px 0;}
+.open-rij.beantwoord{border-color:#bbf7d0;background:#fbfefc;}
+.open-rij .dtxt{font-size:13.2px;line-height:1.45;color:#1f2937;}
+.open-rij .dinp{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#6b7280;justify-content:flex-end;}
+.open-rij input{width:110px;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit;text-align:center;}
+.open-rij input:focus{outline:none;border-color:var(--ind);}
+.cijfer{background:#fff;border:1px solid #eef0f4;border-radius:10px;padding:12px 14px;margin:14px 0 6px;}
+.cijfer.beantwoord{border-color:#bbf7d0;background:#fbfefc;}
+.cijfer .cq{font-size:13.5px;font-weight:600;color:#1f2937;margin-bottom:8px;}
+.cijfer .crij{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.cijfer .crij label{width:38px;height:38px;border:1.5px solid #e5e7eb;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#374151;cursor:pointer;background:#fafafa;position:relative;}
+.cijfer .crij label input{position:absolute;opacity:0;width:0;height:0;}
+.cijfer .crij label:has(input:checked){border-color:var(--ind);background:#eef2ff;color:#3730a3;}
+.cijfer .cl{display:flex;justify-content:space-between;font-size:11px;color:#6b7280;margin-top:5px;}
+.veld select{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit;background:#fafafa;}
+.veld select:focus{outline:none;border-color:var(--ind);background:#fff;}
+@media(max-width:680px){
+  .kolomkop.met-prob,.item.met-prob,.kolomkop.zonder-prob,.item.zonder-prob{grid-template-columns:1fr;}
+  .item .opts-rij{grid-template-columns:repeat(3,1fr);}
+  .prob{border-left:none;padding-left:0;justify-content:flex-start;}
+  .prob:before{content:"Probleem?";font-size:11px;font-weight:700;color:#6b7280;margin-right:4px;}
+  .open-rij{grid-template-columns:1fr;}
+  .open-rij .dinp{justify-content:flex-start;}
+}
+@media print{
+  table.p-items td.p-c{width:30pt;font-size:8.5pt;}
+  table.p-items td.p-p{width:72pt;font-size:8.5pt;text-align:center;white-space:nowrap;}
+  .p-open div{margin:3pt 0;font-size:9.6pt;}
+  .p-open .p-l{display:inline-block;border-bottom:1px solid #000;min-width:50pt;padding:0 4pt;font-weight:700;}
+  .p-cijfer{margin:6pt 0;font-size:9.6pt;}
+  .p-cijfer span{display:inline-block;border:.5pt solid #000;width:14pt;text-align:center;margin:0 1pt;}
+  .p-cijfer span.sel{background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<!-- Aanmelden -->
+<div class="auth-overlay" id="auth-overlay" style="display:none">
+  <div class="auth-card">
+    <h1>&#127769; Slaapgewoonten kind (CSHQ)</h1>
+    <p class="sub">Praktijk Dr. F. Van Steenkiste — neurologie</p>
+    <div id="auth-msg"></div>
+    <div id="auth-invuller">
+      <p style="font-size:13px;color:#374151;line-height:1.55;margin-bottom:14px">Werd u door de praktijk gevraagd een <b>vragenlijst over de slaapgewoonten van uw kind</b> (CSHQ) in te vullen? Meld u eenmalig aan met uw e-mailadres — u ontvangt meteen een persoonlijke aanmeldlink, zonder wachtwoord.</p>
+      <label>Uw e-mailadres</label>
+      <input type="email" id="auth-email" placeholder="naam@voorbeeld.be" autocomplete="email" onkeypress="if(event.key==='Enter')stuurMagicLink()">
+      <button class="btn-auth" id="auth-btn" onclick="stuurMagicLink()">Stuur mij een aanmeldlink</button>
+      <p style="text-align:center;margin-top:16px"><a style="font-size:12px;color:#6b7280;cursor:pointer;text-decoration:underline" onclick="toonPraktijkLogin(true)">Aanmelden als praktijk</a></p>
+    </div>
+    <div id="auth-praktijk" style="display:none">
+      <label>Email</label>
+      <input type="email" id="auth-p-email" placeholder="naam@praktijk.be" autocomplete="email">
+      <label>Wachtwoord</label>
+      <input type="password" id="auth-p-pw" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" autocomplete="current-password" onkeypress="if(event.key==='Enter')doLogin()">
+      <button class="btn-auth" id="auth-p-btn" onclick="doLogin()">Inloggen</button>
+      <p style="text-align:center;margin-top:16px"><a style="font-size:12px;color:#6b7280;cursor:pointer;text-decoration:underline" onclick="toonPraktijkLogin(false)">&larr; Terug: aanmelden als ouder</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none"></div>
+
+<div id="print-area" aria-hidden="true"></div>
+
+<script>
+"use strict";
+const SUPABASE_URL='https://zxkwkvihskufwahvonml.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4a3drdmloc2t1ZndhaHZvbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4NzQ5ODQsImV4cCI6MjA5NTQ1MDk4NH0.bW1TCA6vIPUQHr8XWY7x6RBW18J-UcGz5KxcjGBQIes';
+const TOOL_ID='cshq-vragenlijst';
+const FORMS=["cshq"]; // enkel deze formulieren op deze pagina
+const FN_URL=SUPABASE_URL+'/functions/v1/cshq-submit';
+const FN_UITNODIGING=SUPABASE_URL+'/functions/v1/functioneren-uitnodiging';
+
+/* Itembank — gegenereerd uit bank.json (bron: 02_Wetenschap_en_Evidentie/Vragenlijsten_bronnen/cshq). Ook in bank.ts van de Edge Function: altijd samen aanpassen. */
+const BANK = {"teksten":{"disclaimer":"Deze vragenlijst mag nooit op zichzelf gebruikt worden om een diagnose te stellen. De beoordeling gebeurt door de behandelend arts, die informatie uit meerdere bronnen samenlegt.","privacy":"Uw antwoorden worden via een beveiligde verbinding rechtstreeks naar Dr. Van Steenkiste gestuurd en uitsluitend gebruikt in het kader van de zorg voor uw kind. Er worden geen antwoorden op deze website bewaard. Vragen? neurologie@drvansteenkiste.be"},"formulieren":{"cshq":{"titel":"De Slaapgewoonten Vragenlijst (CSHQ) — ouderversie","kort":"CSHQ (slaapgewoonten kind)","icoon":"🌙","doelgroep":"Kinderen (± 4–12 jaar), in te vullen door een ouder","bron":"Child's Sleep Habits Questionnaire Abbreviated (CSHQ) — © Judith A. Owens, MD, MPH. Nederlandse versie augustus 2006, VUmc Amsterdam (dr. R. van Litsenburg), vertaald met toestemming; overgenomen uit de JGZ-richtlijn Gezonde slaap en slaapproblemen bij kinderen. Bij publicatie vermelden: Waumans RC et al., Sleep 2010;33(6):841-845 en Van Litsenburg RR et al., Eur J Pediatr 2010;169(8):1009-15.","instructies":"De volgende stellingen gaan over de slaapgewoonten van uw kind en mogelijke problemen met slapen. Denkt u terug aan hoe het de afgelopen week met uw kind is gegaan bij het beantwoorden van de vragen. Als de afgelopen week anders verlopen is dan normaal (bijv. door een oorontsteking waardoor uw kind slecht sliep), kies dan de meest normale voorafgaande week.","schaalUitleg":"MEESTAL als iets 5 keer of meer in 1 week voorkwam · SOMS als iets 2-4 keer in 1 week voorkwam · ZELDEN als iets nooit of 1 keer in 1 week voorkwam. Geef daarnaast ook aan of de slaapgewoonte een probleem is (ja / nee / niet van toepassing).","velden":[{"id":"naam","label":"Naam van het kind","type":"text","verplicht":true},{"id":"geboortedatum","label":"Geboortedatum van het kind","type":"date","verplicht":true},{"id":"datum","label":"Datum van vandaag","type":"date","verplicht":true},{"id":"invuller","label":"Ingevuld door","type":"keuze","opties":["Moeder","Vader","Beide ouders samen","Andere verzorger"],"verplicht":false},{"id":"emailInvuller","label":"Uw e-mailadres (optioneel, voor eventuele vragen)","type":"email","verplicht":false}],"schaal":{"labels":["Meestal","Soms","Zelden"],"scores":[3,2,1],"nvt":false},"probleem":{"label":"Probleem?","opties":[{"id":"ja","label":"Ja"},{"id":"nee","label":"Nee"},{"id":"nvt","label":"n.v.t."}]},"stam":"Mijn kind:","secties":[{"id":"BT","titel":"Bedtijd","kortLabel":"Bedtijd","veldenVoor":[{"id":"bedtijd","label":"Noteer het tijdstip waarop uw kind naar bed gaat","type":"time"}],"items":[{"id":"i1","nr":1,"tekst":"gaat 's avonds op hetzelfde tijdstip naar bed."},{"id":"i2","nr":2,"tekst":"valt binnen 20 minuten na het naar bed gaan in slaap."},{"id":"i3","nr":3,"tekst":"valt in eigen bed in slaap, zonder aanwezigheid van anderen."},{"id":"i4","nr":4,"tekst":"valt in slaap in het bed van ouders of broer/zus."},{"id":"i5","nr":5,"tekst":"heeft een ouder in de kamer nodig om in slaap te vallen."},{"id":"i6","nr":6,"tekst":"stribbelt tegen als het bedtijd is (huilt, weigert in bed te blijven)"},{"id":"i7","nr":7,"tekst":"is bang om in het donker te slapen."},{"id":"i8","nr":8,"tekst":"is bang om alleen te slapen."}]},{"id":"SG","titel":"Slaapgedrag","kortLabel":"Slaapgedrag","veldenVoor":[{"id":"slaapUren","label":"Kinds normale hoeveelheid slaap per dag (zowel 's nachts als middagdutjes): uren","type":"number","min":0,"max":24},{"id":"slaapMinuten","label":"… en minuten","type":"number","min":0,"max":59}],"items":[{"id":"i9","nr":9,"tekst":"slaapt te weinig."},{"id":"i10","nr":10,"tekst":"slaapt de juiste hoeveelheid."},{"id":"i11","nr":11,"tekst":"slaapt ongeveer elke dag even veel."},{"id":"i12","nr":12,"tekst":"plast 's nachts in bed."},{"id":"i13","nr":13,"tekst":"praat tijdens het slapen."},{"id":"i14","nr":14,"tekst":"is rusteloos en beweegt veel tijdens het slapen."},{"id":"i15","nr":15,"tekst":"slaapwandelt 's nachts."},{"id":"i16","nr":16,"tekst":"gaat 's nachts in iemand anders bed liggen (ouder, broer/zus etc)"},{"id":"i17","nr":17,"tekst":"knarsetandt tijdens slaap (dit is u wellicht door uw tandarts verteld)."},{"id":"i18","nr":18,"tekst":"snurkt luid."},{"id":"i19","nr":19,"tekst":"lijkt in slaap te stoppen met ademhalen."},{"id":"i20","nr":20,"tekst":"snuift en/of snakt naar adem tijdens het slapen."},{"id":"i21","nr":21,"tekst":"heeft moeite om van huis te slapen (bij familieleden, op vakantie)."},{"id":"i22","nr":22,"tekst":"wordt 's nachts schreeuwend, zwetend en ontroostbaar wakker."},{"id":"i23","nr":23,"tekst":"wordt door een enge droom gealarmeerd wakker."}]},{"id":"WN","titel":"Wakker worden gedurende de nacht","kortLabel":"Nachtelijk ontwaken","items":[{"id":"i24","nr":24,"tekst":"wordt 's nachts één keer wakker."},{"id":"i25","nr":25,"tekst":"wordt 's nachts meer dan 1 keer wakker."}],"veldenNa":[{"id":"minutenWakker","label":"Noteer het aantal minuten dat 's nachts wakker zijn meestal duurt","type":"number","min":0,"max":600}]},{"id":"OW","titel":"'s Ochtends wakker worden / slaperigheid overdag","kortLabel":"Ochtend / overdag","veldenVoor":[{"id":"wektijd","label":"Noteer de tijd waarop uw kind 's ochtends meestal wakker wordt","type":"time"}],"items":[{"id":"i26","nr":26,"tekst":"wordt (van)zelf wakker."},{"id":"i27","nr":27,"tekst":"wordt wakker met een slecht humeur."},{"id":"i28","nr":28,"tekst":"Volwassene of broer/zus maakt het kind wakker."},{"id":"i29","nr":29,"tekst":"heeft moeite 's ochtends uit bed te komen."},{"id":"i30","nr":30,"tekst":"heeft 's ochtends lang de tijd nodig om goed wakker te worden."},{"id":"i31","nr":31,"tekst":"lijkt vermoeid."}]},{"id":"SL","titel":"Slaperigheid overdag","kortLabel":"Slaperigheid","stam":"Mijn kind leek erg slaperig of is in slaap gevallen tijdens het volgende (kruis alles aan waarbij bovenstaande is voorgevallen):","schaal":{"labels":["Niet slaperig","Erg slaperig","Valt in slaap"],"scores":[1,2,3],"nvt":false},"probleem":false,"items":[{"id":"i32","nr":32,"tekst":"TV kijken"},{"id":"i33","nr":33,"tekst":"Autorit"}]}],"slotvraag":{"id":"cijfer","tekst":"Hoe beoordeelt u de slaap van uw kind op een schaal van 0 tot 10?","min":0,"max":10,"labelMin":"Slechtst denkbare slaap","labelMax":"Best denkbare slaap"},"scoring":{"type":"cshq","omgekeerd":["i1","i2","i3","i10","i11","i26"],"subschalen":[{"id":"BR","label":"Verzet bij bedtijd (Bedtime resistance)","items":["i1","i3","i4","i5","i6","i8"]},{"id":"SOD","label":"Vertraagd inslapen (Sleep onset delay)","items":["i2"]},{"id":"SD","label":"Slaapduur (Sleep duration)","items":["i9","i10","i11"]},{"id":"SA","label":"Slaapangst (Sleep anxiety)","items":["i5","i7","i8","i21"]},{"id":"NW","label":"Nachtelijk ontwaken (Night wakings)","items":["i16","i24","i25"]},{"id":"PS","label":"Parasomnieën (Parasomnias)","items":["i12","i13","i14","i15","i17","i22","i23"]},{"id":"SDB","label":"Slaapgebonden ademhaling (Sleep-disordered breathing)","items":["i18","i19","i20"]},{"id":"DS","label":"Slaperigheid overdag (Daytime sleepiness)","items":["i26","i27","i28","i29","i30","i31","i32","i33"]}],"afkap":41},"scoreNoot":"Scoring volgens Owens, Spirito & McGuinn (Sleep 2000;23:1043-51): Meestal = 3, Soms = 2, Zelden = 1; items 1, 2, 3, 10, 11 en 26 worden omgekeerd gescoord (Meestal = 1), zodat een hogere score altijd méér verstoorde slaap betekent. Items 32-33: Niet slaperig = 1, Erg slaperig = 2, Valt in slaap = 3. Totaalscore over 33 items (bereik 33-99; items 5 en 8 tellen in twee subschalen maar één keer in het totaal). Totaalscore ≥ 41 = klinisch afkappunt (sensitiviteit 0,80, specificiteit 0,72 in de oorspronkelijke validatie). De Nederlandse versie werd gevalideerd door Waumans et al. (Sleep 2010). De kolom Probleem? en de open velden (bedtijd, slaapduur, wektijd, rapportcijfer) worden niet gescoord maar kwalitatief beoordeeld. Hulpmiddel — nooit op zichzelf diagnostisch."}}};
+Object.keys(BANK.formulieren).forEach(k=>{if(!FORMS.includes(k))delete BANK.formulieren[k];});
+
+/* CSHQ (Slaapgewoonten Vragenlijst, NL) — gedeelde, pure scoringslogica (identiek in HTML en Edge Function).
+   antwoorden: { "<itemId>": 1..3 }  (ruwe keuze: Meestal=3, Soms=2, Zelden=1; items 32-33: Niet slaperig=1, Erg slaperig=2, Valt in slaap=3)
+   probleem:   { "<itemId>": "ja"|"nee"|"nvt" }
+   extra:      { bedtijd, slaapUren, slaapMinuten, minutenWakker, wektijd, cijfer }
+   Omkering (Owens 2000): items 1, 2, 3, 10, 11, 26 → score = 4 - ruw.
+   Onbeantwoorde items tellen NOOIT mee; de totaalscore wordt enkel gegeven als alle 33 items beantwoord zijn
+   (pro-rata-schatting wordt apart gemeld). */
+
+function fiNum(obj, id) {
+  if (!obj) return undefined;
+  var v = obj[id];
+  if (v === null || v === undefined || v === "") return undefined;
+  var n = Number(v);
+  return isNaN(n) ? undefined : n;
+}
+function fiRound(x, d) { var f = Math.pow(10, d || 0); return Math.round(x * f) / f; }
+
+/* ruwe keuze → gescoorde waarde (1-3) */
+function cshqItemScore(F, id, antwoorden) {
+  var v = fiNum(antwoorden, id);
+  if (v === undefined || v < 1 || v > 3) return undefined;
+  var omgekeerd = (F.scoring.omgekeerd || []).indexOf(id) >= 0;
+  return omgekeerd ? 4 - v : v;
+}
+
+function fiScoreCshq(F, antwoorden, probleem, extra) {
+  var alleIds = [];
+  F.secties.forEach(function (sec) { sec.items.forEach(function (it) { alleIds.push(it.id); }); });
+  var onbeantwoord = [], totaal = 0, n = 0, scores = {};
+  alleIds.forEach(function (id) {
+    var s = cshqItemScore(F, id, antwoorden);
+    if (s === undefined) { onbeantwoord.push(id); return; }
+    scores[id] = s; n++; totaal += s;
+  });
+  var volledig = (n === alleIds.length);
+  var subschalen = F.scoring.subschalen.map(function (ss) {
+    var som = 0, b = 0, miss = [];
+    ss.items.forEach(function (id) { if (scores[id] === undefined) miss.push(id); else { som += scores[id]; b++; } });
+    return { id: ss.id, label: ss.label, items: ss.items.length, beantwoord: b, som: b === ss.items.length ? som : null,
+      gemiddelde: b ? fiRound(som / b, 2) : null, max: ss.items.length * 3, ontbrekend: miss };
+  });
+  var probleemJa = [], probleemN = 0;
+  alleIds.forEach(function (id) {
+    var p = probleem ? probleem[id] : undefined;
+    if (p === "ja" || p === "nee" || p === "nvt") probleemN++;
+    if (p === "ja") probleemJa.push(id);
+  });
+  var ex = extra || {};
+  var uren = fiNum(ex, "slaapUren"), min = fiNum(ex, "slaapMinuten");
+  var slaapduurMin = (uren === undefined && min === undefined) ? null : (uren || 0) * 60 + (min || 0);
+  var cijfer = fiNum(ex, "cijfer");
+  var afkap = F.scoring.afkap;
+  return {
+    type: "cshq", aantalItems: alleIds.length, beantwoord: n, totaal: volledig ? totaal : null,
+    totaalDeel: totaal, geschat: (!volledig && n >= 28) ? fiRound(totaal * alleIds.length / n, 1) : null,
+    volledig: volledig, afkap: afkap, bovenAfkap: volledig ? totaal >= afkap : null,
+    subschalen: subschalen, scores: scores, onbeantwoord: onbeantwoord,
+    probleemJa: probleemJa, probleemAantal: probleemN,
+    extra: { bedtijd: ex.bedtijd || null, wektijd: ex.wektijd || null, slaapduurMin: slaapduurMin,
+      minutenWakker: fiNum(ex, "minutenWakker") === undefined ? null : fiNum(ex, "minutenWakker"),
+      cijfer: cijfer === undefined ? null : cijfer }
+  };
+}
+
+function fiComputeScores(F, antwoorden, extra, probleem) {
+  var t = F.scoring && F.scoring.type;
+  if (t === "cshq") return fiScoreCshq(F, antwoorden || {}, probleem || {}, extra || {});
+  throw new Error("Onbekend scoringstype");
+}
+
+function fiTijdNL(min) {
+  if (min === null || min === undefined) return "—";
+  var h = Math.floor(min / 60), m = min % 60;
+  return h + " u " + (m < 10 ? "0" : "") + m + " min";
+}
+
+/* Scoreregels voor weergave (arts-scherm, mail, afdruk): [{label, waarde, nadruk?, waarschuwing?}] + flags */
+function fiScoreRegels(F, r) {
+  var regels = [], flags = [];
+  var nrVan = function (id) { var m = String(id).match(/\d+/); return m ? m[0] : id; };
+  regels.push({ label: "Totaalscore CSHQ (33 items, bereik 33-99)",
+    waarde: r.totaal === null
+      ? (r.geschat !== null ? "— onvolledig (" + r.beantwoord + "/33 beantwoord; deelsom " + r.totaalDeel + ", pro rata ≈ " + r.geschat + ")" : "— onvolledig (" + r.beantwoord + "/33 beantwoord; deelsom " + r.totaalDeel + ")")
+      : String(r.totaal) + (r.bovenAfkap ? "  ≥ " + r.afkap + " → boven het klinisch afkappunt" : "  < " + r.afkap + " → onder het klinisch afkappunt"),
+    nadruk: true });
+  r.subschalen.forEach(function (s) {
+    regels.push({ label: s.label + " (" + s.items + " item" + (s.items > 1 ? "s" : "") + ", max. " + s.max + ")",
+      waarde: (s.som === null ? "— (" + s.beantwoord + "/" + s.items + " beantwoord)" : s.som + " · gemiddeld " + s.gemiddelde.toFixed(2)) });
+  });
+  regels.push({ label: "Door de ouder als probleem aangeduid (kolom Probleem? = ja)",
+    waarde: r.probleemJa.length ? r.probleemJa.length + " item(s): " + r.probleemJa.map(nrVan).join(", ") : "geen (" + r.probleemAantal + "/33 beoordeeld)" });
+  regels.push({ label: "Bedtijd / wektijd", waarde: (r.extra.bedtijd || "—") + " / " + (r.extra.wektijd || "—") });
+  regels.push({ label: "Normale hoeveelheid slaap per dag (ouder)", waarde: fiTijdNL(r.extra.slaapduurMin) });
+  regels.push({ label: "Duur van nachtelijk wakker zijn", waarde: r.extra.minutenWakker === null ? "—" : r.extra.minutenWakker + " min" });
+  regels.push({ label: "Rapportcijfer slaap (0-10)", waarde: r.extra.cijfer === null ? "—" : String(r.extra.cijfer) });
+  flags.push({ label: "Totaalscore ≥ " + r.afkap + " (Owens 2000)", voldaan: r.bovenAfkap === true,
+    detail: r.totaal === null ? "niet berekenbaar: niet alle items beantwoord" : "totaal " + r.totaal });
+  if (r.onbeantwoord.length) regels.push({ label: "Onbeantwoord", waarde: r.onbeantwoord.map(nrVan).join(", "), waarschuwing: true });
+  return { regels: regels, flags: flags };
+}
+if (typeof module !== "undefined" && module.exports) { module.exports = { fiComputeScores, fiScoreRegels, cshqItemScore }; }
+
+/* ===================== gemeenschappelijk ===================== */
+const params=new URLSearchParams(location.search);
+const VORM=params.get('vorm');
+const NAAM_PREFILL=params.get('naam')||'';
+const FRANK_ID='107fcf92-1034-4e82-9993-f9a8fb72e235';
+const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let ARTS_ID=params.get('arts');
+try{ if(ARTS_ID&&UUID_RE.test(ARTS_ID)) sessionStorage.setItem('cshq_arts',ARTS_ID); else ARTS_ID=sessionStorage.getItem('cshq_arts'); }catch(_){ if(!(ARTS_ID&&UUID_RE.test(ARTS_ID))) ARTS_ID=null; }
+if(ARTS_ID&&!UUID_RE.test(ARTS_ID)) ARTS_ID=null;
+function behandelaarId(){ return (typeof MODE!=='undefined'&&MODE==='arts'&&currentUser)?currentUser.id:ARTS_ID; }
+function isFrank(){ const id=behandelaarId(); return !id||id===FRANK_ID; }
+function privacyTekst(){ return isFrank()?BANK.teksten.privacy:BANK.teksten.privacy.replace('rechtstreeks naar Dr. Van Steenkiste gestuurd','rechtstreeks naar de behandelaar van uw kind gestuurd').replace(' Vragen? neurologie@drvansteenkiste.be',''); }
+function behNaam(){ return isFrank()?'Dr. Van Steenkiste':'de behandelaar'; }
+function praktijkNaam(){ return isFrank()?'Praktijk Dr. F. Van Steenkiste — neurologie':'Praktijk — vragenlijsten'; }
+let sb=null,currentUser=null,IS_ARTS=false,MODE='invuller';
+let state=leegState(null);
+let laatsteInzending=null;
+function leegState(vorm){return {vorm,startedAt:Date.now(),antwoorden:{},probleem:{},extra:{},velden:{},opmerkingen:''};}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function el(id){return document.getElementById(id);}
+function vandaagISO(){const d=new Date();return d.toISOString().slice(0,10);}
+function fmtDatumNL(iso){if(!iso||!/^\d{4}-\d{2}-\d{2}/.test(iso))return iso||'';const [y,m,dd]=iso.split('-');return dd+'/'+m+'/'+y;}
+function sid(s){return String(s).replace(/[^A-Za-z0-9]/g,'_');}
+function alleItems(F){const r=[];F.secties.forEach(s=>s.items.forEach(it=>r.push(it)));return r;}
+function schaalVan(F,sec){return (sec&&sec.schaal)||F.schaal;}
+function metProb(F,sec){return F.probleem&&sec.probleem!==false;}
+function openVelden(F){const r=[];F.secties.forEach(s=>{(s.veldenVoor||[]).forEach(v=>r.push(v));(s.veldenNa||[]).forEach(v=>r.push(v));});return r;}
+
+/* sessionStorage autosave (géén localStorage: geen gezondheidsgegevens laten staan) */
+function saveDraft(){
+  if(!state.vorm)return;
+  try{sessionStorage.setItem('cshq-'+state.vorm,JSON.stringify({startedAt:state.startedAt,velden:state.velden,antwoorden:state.antwoorden,probleem:state.probleem,extra:state.extra,opmerkingen:state.opmerkingen}));}catch(_){}
+}
+function loadDraft(vorm){try{const r=sessionStorage.getItem('cshq-'+vorm);return r?JSON.parse(r):null;}catch(_){return null;}}
+function clearDraft(vorm){try{sessionStorage.removeItem('cshq-'+vorm);}catch(_){}}
+
+/* ===================== formulier renderen ===================== */
+function renderForm(vorm,modus){
+  const artsMode=(modus==='arts');
+  MODE=modus;
+  const F=BANK.formulieren[vorm];
+  if(!F){el('app').innerHTML='<div class="banner err">Onbekend formulier. Controleer de link.</div>';return;}
+  state=leegState(vorm);
+  const draft=loadDraft(vorm);
+  if(draft){const t0=draft.startedAt||Date.now();Object.assign(state,draft,{vorm,startedAt:t0});if(!state.probleem)state.probleem={};}
+  if(!state.velden.datum)state.velden.datum=vandaagISO();
+  if(NAAM_PREFILL&&!state.velden.naam)state.velden.naam=NAAM_PREFILL;
+  if(!artsMode&&currentUser&&currentUser.email)state.velden.emailInvuller=currentUser.email;
+
+  let h='';
+  h+='<div class="top"><div><span class="brand">the<span class="accent">fallacy</span>machine</span>'
+    +'<span class="brand-sub">'+praktijkNaam()+'</span></div>';
+  if(artsMode){h+='<div class="top-right"><a class="back-link" onclick="renderDashboard()">&larr; Dashboard</a>'
+    +'<span class="user-pill"><span class="dot"></span><span>'+esc(currentUser&&currentUser.email||'')+'</span></span></div>';}
+  else{h+='<div class="top-right"><span class="user-pill"><span class="dot"></span><span>'+esc(currentUser&&currentUser.email||'')+'</span></span>'
+    +'<button class="btn-logout" onclick="doLogout()">Afmelden</button></div>';}
+  h+='</div>';
+
+  h+='<div class="fcard"><div class="f-title">'+esc(F.titel)+'</div>'
+    +'<div class="f-praktijk">In te vullen door een ouder of verzorger, voor '+(isFrank()?'de praktijk van Dr. Van Steenkiste':'de behandelaar van uw kind')+'. Kruis telkens het best passende antwoord aan.</div>'
+    +'<div class="kop-grid">';
+  F.velden.forEach(v=>{
+    const val=state.velden[v.id]||'';
+    const vast=(!artsMode&&v.id==='emailInvuller');
+    const lbl=vast?'Uw e-mailadres (automatisch ingevuld via uw aanmelding)':v.label;
+    h+='<div class="veld" id="veld-'+v.id+'"><label for="in-'+v.id+'">'+esc(lbl)+(v.verplicht?' <span class="req">*</span>':'')+'</label>';
+    if(v.type==='keuze'){
+      h+='<select id="in-'+v.id+'" onchange="onVeld(\''+v.id+'\',this.value)"><option value="">— kies —</option>'
+        +v.opties.map(o=>'<option value="'+esc(o)+'"'+(val===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+    }else{
+      h+='<input id="in-'+v.id+'" type="'+v.type+'" value="'+esc(val)+'"'+(vast?' readonly style="background:#f3f4f6;color:#6b7280"':'')+' oninput="onVeld(\''+v.id+'\',this.value)">';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="instructies"><b>Instructies:</b> '+esc(F.instructies)+'<br><br>'+esc(F.schaalUitleg)+'</div>';
+
+  h+='<div class="sectie-kop"><h2>Vragen</h2>'+(artsMode?'<span class="schaal-uitleg">Meestal = 3 · Soms = 2 · Zelden = 1 (items 1, 2, 3, 10, 11, 26 omgekeerd) · items 32-33: 1 / 2 / 3</span>':'')+'</div>';
+  F.secties.forEach(sec=>{
+    const S=schaalVan(F,sec),prob=metProb(F,sec);
+    h+='<div id="sectie-'+sid(sec.id)+'">';
+    h+='<div class="subsectie">'+esc(sec.titel)+'</div>';
+    (sec.veldenVoor||[]).forEach(v=>{h+=openRij(v);});
+    h+='<div class="stam">'+esc(sec.stam||F.stam)+'</div>';
+    h+='<div class="kolomkop '+(prob?'met-prob':'zonder-prob')+'"><span style="text-align:left">Vraag</span>'+S.labels.map((l,i)=>'<span>'+esc(l)+(artsMode?'<br>('+S.scores[i]+')':'')+'</span>').join('')+(prob?'<span>'+esc(F.probleem.label)+'</span>':'')+'</div>';
+    sec.items.forEach(it=>{h+=itemRij(F,sec,it,artsMode);});
+    (sec.veldenNa||[]).forEach(v=>{h+=openRij(v);});
+    h+='</div>';
+  });
+
+  if(F.slotvraag){
+    const q=F.slotvraag,v=state.extra[q.id];const ok=(v!==undefined&&v!=='');
+    h+='<div class="cijfer'+(ok?' beantwoord':'')+'" id="cijfer-'+q.id+'"><div class="cq">'+esc(q.tekst)+'</div><div class="crij">';
+    for(let i=q.min;i<=q.max;i++){h+='<label><input type="radio" name="cijfer" value="'+i+'"'+(ok&&Number(v)===i?' checked':'')+' onchange="onCijfer(\''+q.id+'\',this.value)">'+i+'</label>';}
+    h+='</div><div class="cl"><span>'+esc(q.labelMin)+'</span><span>'+esc(q.labelMax)+'</span></div></div>';
+  }
+
+  h+='<div style="margin-top:14px" class="veld"><label for="in-opmerkingen">Opmerkingen (optioneel)</label>'
+    +'<textarea id="in-opmerkingen" oninput="state.opmerkingen=this.value;saveDraft()">'+esc(state.opmerkingen)+'</textarea></div>';
+  h+='<div style="position:absolute;left:-9999px" aria-hidden="true"><label>Laat dit veld leeg</label><input type="text" id="hp-veld" tabindex="-1" autocomplete="off"></div>';
+
+  h+='<div id="valideer-msg"></div><div id="scorepaneel"></div>';
+  h+='<div class="verzendbalk">';
+  if(artsMode){
+    h+='<button class="btn btn-primary" onclick="artsScore()">Bereken score</button>'
+      +'<button class="btn btn-ghost" onclick="printForm(\''+vorm+'\',\'ingevuld\')">&#128424; Afdrukken (ingevuld)</button>'
+      +'<button class="btn btn-ghost" onclick="printForm(\''+vorm+'\',\'blanco\')">&#128424; Afdrukken (blanco)</button>'
+      +'<button class="btn btn-ghost" onclick="verzend(\'arts\')" id="btn-verzend">&#9993; Ook naar mijn mailbox sturen</button>'
+      +'<button class="btn btn-ghost" onclick="wisForm()">Wissen</button>';
+  }else{
+    h+='<button class="btn btn-primary btn-verzend" id="btn-verzend" onclick="verzend(\'invuller\')">Vragenlijst afwerken</button>'
+      +'<span class="klein">Bij het afwerken wordt uw ingevulde vragenlijst automatisch en beveiligd naar '+behNaam()+' gestuurd.</span>';
+  }
+  h+='</div>';
+  h+='<div class="footer-teksten">'
+    +'<div class="klein">'+esc(BANK.teksten.disclaimer)+'</div>'
+    +(artsMode?'':'<div class="klein">'+esc(privacyTekst())+'</div>')
+    +'<div class="klein">'+esc(F.bron)+'</div>'
+    +'</div>';
+  h+='</div>';
+  el('app').innerHTML=h;
+  el('app').style.display='block';
+  document.title=F.kort+' — vragenlijst';
+  window.scrollTo(0,0);
+}
+
+function openRij(v){
+  const val=state.extra[v.id];const ok=(val!==undefined&&val!=='');
+  let inp;
+  if(v.type==='time')inp='<input type="time" id="in-'+v.id+'" value="'+esc(ok?val:'')+'" oninput="onOpen(\''+v.id+'\',this.value)">';
+  else inp='<input type="number" min="'+v.min+'" max="'+v.max+'" step="1" inputmode="numeric" id="in-'+v.id+'" value="'+esc(ok?val:'')+'" oninput="onOpen(\''+v.id+'\',this.value)">';
+  return '<div class="open-rij'+(ok?' beantwoord':'')+'" id="open-'+v.id+'"><div class="dtxt">'+esc(v.label)+'</div><div class="dinp">'+inp+'</div></div>';
+}
+function itemRij(F,sec,it,artsMode){
+  const S=schaalVan(F,sec),prob=metProb(F,sec);
+  const huidig=state.antwoorden[it.id];
+  const beantwoord=(huidig!==undefined&&huidig!==''&&huidig!==null);
+  const nr=(it.nr!==undefined?it.nr:it.id);
+  let h='<div class="item '+(prob?'met-prob':'zonder-prob')+(beantwoord?' beantwoord':'')+'" id="item-'+sid(it.id)+'">'
+    +'<div class="itxt"><span class="inr">'+esc(nr)+'.</span>'+esc(it.tekst)+'</div><div class="opts-rij">';
+  S.scores.forEach((w,i)=>{
+    const checked=(String(huidig)===String(w))?' checked':'';
+    h+='<label class="opt"><input type="radio" name="it-'+sid(it.id)+'" value="'+w+'"'+checked+' onchange="onItem(\''+esc(it.id)+'\',this.value)">'
+      +(artsMode?'<span class="onr">'+w+'</span>':'')+'<span class="olbl">'+esc(S.labels[i])+'</span></label>';
+  });
+  h+='</div>';
+  if(prob){
+    const p=state.probleem[it.id];
+    h+='<div class="prob">'+F.probleem.opties.map(o=>'<label class="'+o.id+'"><input type="radio" name="pr-'+sid(it.id)+'" value="'+o.id+'"'+(p===o.id?' checked':'')+' onchange="onProbleem(\''+esc(it.id)+'\',this.value)">'+esc(o.label)+'</label>').join('')+'</div>';
+  }
+  h+='</div>';
+  return h;
+}
+function onItem(id,waarde){
+  state.antwoorden[id]=Number(waarde);
+  const e=el('item-'+sid(id));if(e){e.classList.add('beantwoord');e.classList.remove('missend');}
+  saveDraft();
+}
+function onProbleem(id,waarde){state.probleem[id]=waarde;saveDraft();}
+function onVeld(id,waarde){state.velden[id]=waarde;const e=el('veld-'+id);if(e&&waarde)e.classList.remove('missend');saveDraft();}
+function onOpen(id,waarde){
+  const e=el('open-'+id);
+  if(waarde===''){delete state.extra[id];if(e)e.classList.remove('beantwoord');}
+  else{state.extra[id]=waarde;if(e)e.classList.add('beantwoord');}
+  saveDraft();
+}
+function onCijfer(id,waarde){state.extra[id]=Number(waarde);const e=el('cijfer-'+id);if(e)e.classList.add('beantwoord');saveDraft();}
+function wisForm(){if(!state.vorm)return;clearDraft(state.vorm);const v=state.vorm;renderForm(v,MODE);}
+
+/* ===================== validatie & verzending ===================== */
+function valideer(){
+  const F=BANK.formulieren[state.vorm];
+  const missendVeld=[],missendItem=[];
+  F.velden.forEach(v=>{
+    const ok=(state.velden[v.id]||'').trim()!=='';
+    const e=el('veld-'+v.id);
+    if(v.verplicht&&!ok){missendVeld.push(v.label);if(e)e.classList.add('missend');}
+  });
+  alleItems(F).forEach(it=>{if(state.antwoorden[it.id]===undefined)missendItem.push(it.id);});
+  return {missendVeld,missendItem,werkOk:true};
+}
+function nrVan(id){const m=String(id).match(/\d+/);return m?m[0]:id;}
+function toonValidatie(v,magToch){
+  let h='';
+  if(v.missendVeld.length){
+    h+='<div class="banner err">Vul eerst de verplichte velden in: <b>'+v.missendVeld.map(esc).join(', ')+'</b>.</div>';
+  }else if(v.missendItem.length){
+    h+='<div class="banner warn">Nog <b>'+v.missendItem.length+'</b> vraag/vragen onbeantwoord ('
+      +v.missendItem.slice(0,25).map(nrVan).map(esc).join(', ')+(v.missendItem.length>25?'…':'')+'). '
+      +'U kan terugkeren en aanvullen, of toch verzenden — onbeantwoorde vragen worden dan als “onbeantwoord” doorgestuurd.'
+      +(magToch?'<div style="margin-top:9px"><button class="btn btn-ghost" onclick="scrollNaarEerste()">Terug naar eerste open vraag</button> '
+      +'<button class="btn btn-primary" onclick="verzend(\''+MODE+'\',true)">Toch verzenden</button></div>':'')+'</div>';
+  }
+  el('valideer-msg').innerHTML=h;
+  if(h)el('valideer-msg').scrollIntoView({behavior:'smooth',block:'center'});
+  return !h;
+}
+function scrollNaarEerste(){
+  const v=valideer();
+  if(v.missendItem.length){
+    const e=el('item-'+sid(v.missendItem[0]));
+    if(e){e.classList.add('missend');e.scrollIntoView({behavior:'smooth',block:'center'});}
+  }
+  el('valideer-msg').innerHTML='';
+}
+function bouwPayload(){
+  return {
+    action:'submit',
+    vorm:state.vorm,
+    meta:Object.assign({},state.velden,{bron:MODE==='arts'?'arts':'invuller-login'}),
+    antwoorden:state.antwoorden,
+    probleem:state.probleem,
+    extra:state.extra,
+    opmerkingen:state.opmerkingen||'',
+    hp:(el('hp-veld')&&el('hp-veld').value)||'',
+    verstrekenMs:Date.now()-state.startedAt,
+    arts:(MODE==='arts'?null:ARTS_ID)
+  };
+}
+async function verzend(modus,forceer){
+  const artsMode=(modus==='arts');
+  const v=valideer();
+  if(v.missendVeld.length){toonValidatie(v,false);return;}
+  if(v.missendItem.length&&!forceer){toonValidatie(v,true);return;}
+  el('valideer-msg').innerHTML='';
+  const btn=el('btn-verzend');const oud=btn.textContent;
+  btn.disabled=true;btn.textContent='Bezig met verzenden…';
+  try{
+    const headers={'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY};
+    if(sb){const {data:{session}}=await sb.auth.getSession();if(session)headers['Authorization']='Bearer '+session.access_token;}
+    const res=await fetch(FN_URL,{method:'POST',headers,body:JSON.stringify(bouwPayload())});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||data.error)throw new Error(data.error||('HTTP '+res.status));
+    clearDraft(state.vorm);
+    if(artsMode){
+      el('valideer-msg').innerHTML='<div class="banner ok">Verzonden naar je mailbox &#10003;</div>';
+      btn.disabled=false;btn.textContent=oud;
+    }else{
+      laatsteInzending={vorm:state.vorm,state:JSON.parse(JSON.stringify(state))};
+      toonBevestiging();
+    }
+  }catch(e){
+    el('valideer-msg').innerHTML='<div class="banner err"><b>Verzenden is niet gelukt.</b> '+esc(e.message||'Onbekende fout')
+      +'<br>Uw antwoorden staan nog steeds in het formulier — probeer het zo dadelijk opnieuw. Blijft het misgaan, neem dan contact op met '+(isFrank()?'de praktijk: neurologie@drvansteenkiste.be':'de behandelaar van uw kind')+'</div>';
+    el('valideer-msg').scrollIntoView({behavior:'smooth',block:'center'});
+    btn.disabled=false;btn.textContent=oud;
+  }
+}
+function toonBevestiging(){
+  el('app').innerHTML='<div class="done-card"><div class="big">&#9989;</div>'
+    +'<h2>Bedankt!</h2><p>Uw ingevulde vragenlijst werd automatisch en beveiligd naar '+esc(behNaam())+' gestuurd.<br>'
+    +'Er worden geen antwoorden op deze website bewaard.</p>'
+    +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">'
+    +'<button class="btn btn-ghost" onclick="printAfwerking()">&#128424; Afdrukken (ingevulde versie)</button>'
+    +'<button class="btn btn-primary" onclick="doLogout()">Afmelden</button>'
+    +'</div></div>';
+  window.scrollTo(0,0);
+}
+function printAfwerking(){
+  if(!laatsteInzending)return;
+  const bewaar=state;state=laatsteInzending.state;printForm(laatsteInzending.vorm,'ingevuld');state=bewaar;
+}
+
+/* ===================== score (arts) ===================== */
+function artsScore(){
+  const F=BANK.formulieren[state.vorm];
+  const r=fiComputeScores(F,state.antwoorden,state.extra,state.probleem);
+  el('scorepaneel').innerHTML=scoreHTML(F,r);
+  el('scorepaneel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function scoreHTML(F,r){
+  const sr=fiScoreRegels(F,r);
+  let h='<div class="scoreblok"><h2>Enkel voor de arts — automatische scoring</h2>'
+    +'<div class="sb-sub">'+esc(F.titel)+'</div><table class="sb-tabel">';
+  sr.regels.forEach(g=>{
+    const st=g.waarschuwing?' style="color:#b45309"':(g.nadruk?' style="color:#312e81;font-weight:700"':'');
+    h+='<tr><td'+st+'>'+esc(g.label)+'</td><td'+st+'>'+esc(g.waarde)+'</td></tr>';
+  });
+  h+='</table>';
+  if(sr.flags.length){
+    h+='<div style="font-weight:700;font-size:12.5px;margin:4px 0 7px;color:#374151">Klinisch afkappunt</div>';
+    sr.flags.forEach(c=>{
+      h+='<div class="crit '+(c.voldaan?'ja':'nee')+'"><span class="cv">'+(c.voldaan?'&#9679; BOVEN AFKAP':'&#9675; onder afkap')+'</span>'
+        +'<span>'+esc(c.label)+'<span class="cd">'+esc(c.detail)+'</span></span></div>';
+    });
+  }
+  h+='<div class="score-noot" style="margin-top:10px">'+esc(F.scoreNoot)+'</div></div>';
+  return h;
+}
+
+/* ===================== print ===================== */
+function printForm(vorm,modus){
+  const F=BANK.formulieren[vorm];
+  el('print-area').innerHTML=printHTML(F,modus);
+  document.body.classList.add('printing');
+  const klaar=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',klaar);};
+  window.addEventListener('afterprint',klaar);
+  window.print();
+  setTimeout(klaar,1500);
+}
+function pLijn(waarde,minb){return '<span class="p-lijn" style="min-width:'+(minb||110)+'pt">'+(waarde?esc(waarde):'&nbsp;')+'</span>';}
+function pOpen(v,ingevuld){const w=ingevuld?state.extra[v.id]:undefined;return '<div>'+esc(v.label)+': <span class="p-l">'+(w===undefined||w===''?'&nbsp;':esc(w))+'</span>'+(v.type==='number'&&v.id!=='slaapUren'&&v.id!=='slaapMinuten'?' min':'')+'</div>';}
+function printHTML(F,modus){
+  const ingevuld=(modus==='ingevuld');
+  const g=id=>ingevuld?(state.velden[id]||''):'';
+  let h='<div class="p-band">'+esc(F.titel)+'</div><div class="p-kop">';
+  F.velden.forEach(v=>{
+    if(v.id==='emailInvuller'&&!ingevuld)return;
+    const val=v.type==='date'?fmtDatumNL(g(v.id)):g(v.id);
+    h+='<span class="p-veld">'+esc(v.label.replace(/ \(optioneel.*\)$/,''))+': '+pLijn(val,v.type==='date'?70:120)+'</span>';
+  });
+  h+='</div>';
+  h+='<div class="p-instr"><b>Instructies:</b> '+esc(F.instructies)+' '+esc(F.schaalUitleg)+'</div>';
+  F.secties.forEach(sec=>{
+    const S=schaalVan(F,sec),prob=metProb(F,sec);
+    h+='<div class="p-sectie" style="margin-top:6pt">'+esc(sec.titel)+'</div>';
+    if(sec.veldenVoor){h+='<div class="p-open">';sec.veldenVoor.forEach(v=>{h+=pOpen(v,ingevuld);});h+='</div>';}
+    h+='<table class="p-items"><tr><th>'+esc(sec.stam||F.stam)+'</th>'+S.labels.map(l=>'<th>'+esc(l)+'</th>').join('')+(prob?'<th>'+esc(F.probleem.label)+'</th>':'')+'</tr>';
+    sec.items.forEach(it=>{
+      const v=ingevuld?state.antwoorden[it.id]:undefined;
+      h+='<tr><td>'+esc(it.nr!==undefined?it.nr:it.id)+'. '+esc(it.tekst)+'</td>';
+      S.scores.forEach(w=>{h+='<td class="p-c">'+((v!==undefined&&String(v)===String(w))?'<span class="sel">&#10003;</span>':'&#9675;')+'</td>';});
+      if(prob){const p=ingevuld?state.probleem[it.id]:undefined;h+='<td class="p-p">'+F.probleem.opties.map(o=>(p===o.id?'<b><u>'+esc(o.label)+'</u></b>':esc(o.label))).join(' &nbsp;')+'</td>';}
+      h+='</tr>';
+    });
+    h+='</table>';
+    if(sec.veldenNa){h+='<div class="p-open">';sec.veldenNa.forEach(v=>{h+=pOpen(v,ingevuld);});h+='</div>';}
+  });
+  if(F.slotvraag){
+    const q=F.slotvraag,v=ingevuld?state.extra[q.id]:undefined;
+    h+='<div class="p-cijfer">'+esc(q.tekst)+'<br>'+esc(q.labelMin)+' ';
+    for(let i=q.min;i<=q.max;i++)h+='<span'+(v!==undefined&&Number(v)===i?' class="sel"':'')+'>'+i+'</span>';
+    h+=' '+esc(q.labelMax)+'</div>';
+  }
+  h+='<div class="p-opm">Opmerkingen:'+(ingevuld&&state.opmerkingen?' '+esc(state.opmerkingen):'<div class="p-schrijf"></div><div class="p-schrijf"></div>')+'</div>';
+  h+='<div class="p-office"><h4>Enkel voor de arts — scoring</h4>';
+  if(ingevuld&&MODE==='arts'){
+    const sr=fiScoreRegels(F,fiComputeScores(F,state.antwoorden,state.extra,state.probleem));
+    sr.regels.forEach(g=>{h+='<div>'+esc(g.label)+': <span class="p-l">'+esc(g.waarde)+'</span></div>';});
+  }else{
+    const sr=fiScoreRegels(F,fiComputeScores(F,{},{},{}));
+    sr.regels.filter(g=>!g.waarschuwing).forEach(g=>{h+='<div>'+esc(g.label)+': <span class="p-l">&nbsp;</span></div>';});
+  }
+  h+='</div>';
+  h+='<div class="p-voet">'+esc(BANK.teksten.disclaimer)+'<br>'+esc(F.bron)+'</div>';
+  return h;
+}
+
+/* ===================== arts-dashboard ===================== */
+function renderDashboard(){
+  MODE='arts';
+  let h='<div class="top"><div><span class="brand">the<span class="accent">fallacy</span>machine</span>'
+    +'<span class="brand-sub">Slaapgewoonten kind (CSHQ) &middot; '+(isFrank()?'praktijk Dr. Van Steenkiste':'praktijk')+'</span></div>'
+    +'<div class="top-right"><a class="back-link" href="vragenlijsten.html">&larr; Vragenlijsten</a>'
+    +'<span class="user-pill"><span class="dot"></span><span>'+esc(currentUser&&currentUser.email||'')+'</span></span>'
+    +'<button class="btn-logout" onclick="doLogout()">Uitloggen</button></div></div>';
+  h+='<div class="banner info">Kies <b>nu invullen</b> (score meteen zichtbaar), <b>afdrukken</b> als blanco papieren versie, of <b>een invullink delen</b> om naar een ouder te sturen. De ouder meldt zich op die pagina eerst aan met zijn/haar e-mailadres (aanmeldlink, geen wachtwoord) en ziet enkel de invulblokjes — géén scores en niets anders van de site. Ingevulde lijsten komen automatisch in je mailbox, inclusief scoring (totaal, 8 subschalen, afkappunt 41) en het geverifieerde e-mailadres van de invuller.</div>';
+  h+='<div class="linkbox"><h3>&#128279; Invullinks delen</h3>'
+    +'<p>Vul (optioneel) de naam van het kind in — die wordt dan al ingevuld in het formulier. Kies daarna bij de vragenlijst “Link kopiëren” of “Mail de link”. Bij “Mail de link” verstuurt het dashboard de uitnodiging zelf (afzender: de praktijkmailbox, antwoorden komen bij jou terecht).</p>'
+    +'<input type="text" id="link-naam" placeholder="Naam van het kind (optioneel)" oninput="linknaamGewijzigd()">'
+    +'<div id="link-status" style="margin-top:8px;font-size:12px;color:#6b7280"></div></div>'
+    +'<div id="mail-panel"></div>';
+  h+='<div class="cards">';
+  Object.entries(BANK.formulieren).forEach(([code,F])=>{
+    const n=F.secties.reduce((a,s)=>a+s.items.length,0);
+    const aant=n+' items + '+openVelden(F).length+' open vragen + rapportcijfer &middot; '+esc(F.doelgroep);
+    h+='<div class="card"><h3>'+F.icoon+' '+esc(F.kort)+'</h3><div class="card-sub">'+esc(F.titel)+'<br>'+aant+'</div>'
+      +'<div class="acts">'
+      +'<button class="btn btn-primary" onclick="openArtsForm(\''+code+'\')">Nu invullen</button>'
+      +'<button class="btn btn-ghost" onclick="printBlanco(\''+code+'\')">&#128424; Blanco afdruk</button>'
+      +'<button class="btn btn-ghost" onclick="kopieerLink(\''+code+'\')">&#128279; Link kopiëren</button>'
+      +'<button class="btn btn-ghost" onclick="mailLink(\''+code+'\')">&#9993; Mail de link</button>'
+      +'</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="footer-teksten"><div class="klein">'+Object.values(BANK.formulieren).map(F=>esc(F.bron)).join('<br>')+'</div>'
+    +'<div class="klein">Beveiligd via Supabase &middot; inzendingen via jouw invullinks gaan rechtstreeks naar '+esc(currentUser&&currentUser.email||'jouw e-mailadres')+' &middot; er wordt niets op de server bewaard.</div></div>';
+  el('app').innerHTML=h;
+  el('app').style.display='block';
+  document.title='Slaapgewoonten kind (CSHQ)';
+  window.scrollTo(0,0);
+}
+function openArtsForm(code){renderForm(code,'arts');}
+function printBlanco(code){
+  const F=BANK.formulieren[code];
+  const bewaar=state;state=leegState(code);
+  el('print-area').innerHTML=printHTML(F,'blanco');
+  state=bewaar;
+  document.body.classList.add('printing');
+  const klaar=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',klaar);};
+  window.addEventListener('afterprint',klaar);window.print();setTimeout(klaar,1500);
+}
+function bouwLink(code){
+  const naam=(el('link-naam')&&el('link-naam').value.trim())||'';
+  const base=location.origin+location.pathname;
+  return base+'?vorm='+encodeURIComponent(code)+(naam?'&naam='+encodeURIComponent(naam):'')+(currentUser&&currentUser.id?'&arts='+encodeURIComponent(currentUser.id):'');
+}
+function linknaamGewijzigd(){el('link-status').textContent='';}
+async function kopieerLink(code){
+  const url=bouwLink(code);
+  try{await navigator.clipboard.writeText(url);}catch(_){window.prompt('Kopieer deze link:',url);return;}
+  el('link-status').innerHTML='Link voor <b>'+esc(BANK.formulieren[code].kort)+'</b> gekopieerd &#10003; <code style="font-size:10.5px">'+esc(url)+'</code>';
+}
+function mailTekst(code){
+  const url=bouwLink(code);
+  const F=BANK.formulieren[code];
+  const naam=(el('link-naam')&&el('link-naam').value.trim())||'';
+  const aanhef='Beste ouder'+(naam?' van '+naam:'');
+  const groet=isFrank()?'Praktijk Dr. F. Van Steenkiste — neurologie':(currentUser&&currentUser.email||'');
+  const body=aanhef+',\n\nIn het kader van de begeleiding van uw kind door '+(isFrank()?'de praktijk van Dr. Van Steenkiste':'onze praktijk')+' willen wij u vragen een vragenlijst in te vullen over de slaapgewoonten van uw kind ('+F.kort+'). Denk daarbij aan een normale week.\n\nDat kan online via deze beveiligde pagina (ongeveer 5 à 10 minuten):\n'+url+'\n\nU meldt zich daar eerst eenmalig aan met uw e-mailadres — u ontvangt dan meteen een persoonlijke aanmeldlink, zonder wachtwoord. Daarna vult u de vragenlijst in en klikt u op “Vragenlijst afwerken”.\n\nUw antwoorden komen rechtstreeks en vertrouwelijk bij '+(isFrank()?'Dr. Van Steenkiste':'de behandelaar van uw kind')+' terecht; er wordt niets op de website bewaard.\n\nAlvast hartelijk bedankt!\n\nMet vriendelijke groeten,\n'+groet;
+  return {url,onderwerp:(isFrank()?'Vragenlijst slaapgewoonten voor de praktijk van Dr. Van Steenkiste':'Vragenlijst slaapgewoonten')+' - '+(naam||'uw kind'),body}; // onderwerp bewust ASCII (zie Edge Function)
+}
+function mailLink(code){
+  const F=BANK.formulieren[code];
+  const m=mailTekst(code);
+  const oudAan=(el('mail-aan')&&el('mail-aan').value)||'';
+  el('mail-panel').innerHTML='<div class="mailpanel"><h3>&#9993; Uitnodiging mailen — '+esc(F.kort)+'</h3>'
+    +'<label for="mail-aan">Aan (e-mailadres van de ouder; meerdere adressen scheiden met een komma)</label>'
+    +'<input type="text" id="mail-aan" placeholder="naam@voorbeeld.be" value="'+esc(oudAan)+'" autocomplete="off">'
+    +'<label for="mail-onderwerp">Onderwerp</label><input type="text" id="mail-onderwerp" value="'+esc(m.onderwerp)+'">'
+    +'<label for="mail-tekst">Tekst (mag je aanpassen; laat de invullink staan)</label>'
+    +'<textarea id="mail-tekst">'+esc(m.body)+'</textarea>'
+    +'<div class="acts"><button class="btn btn-primary" id="btn-mail-verstuur" onclick="verstuurUitnodiging(\''+code+'\')">Versturen</button>'
+    +'<button class="btn btn-ghost" onclick="el(\'mail-panel\').innerHTML=\'\'">Annuleren</button>'
+    +'<a class="klein" href="mailto:?subject='+encodeURIComponent(m.onderwerp)+'&body='+encodeURIComponent(m.body)+'">of open in je eigen mailprogramma</a></div>'
+    +'<div class="klein" style="margin-top:8px">Afzender: de praktijkmailbox. Antwoorden komen bij <b>'+esc(currentUser&&currentUser.email||'jou')+'</b> terecht. Er wordt niets bewaard.</div>'
+    +'<div id="mail-status" style="margin-top:8px;font-size:12.5px"></div></div>';
+  el('mail-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  el('mail-aan').focus();
+}
+async function verstuurUitnodiging(code){
+  const aan=el('mail-aan').value.split(/[,;\s]+/).map(a=>a.trim()).filter(Boolean);
+  const onderwerp=el('mail-onderwerp').value.trim();
+  const tekst=el('mail-tekst').value;
+  const st=el('mail-status');
+  if(!aan.length){st.innerHTML='<span style="color:#b91c1c">Vul eerst het e-mailadres van de ontvanger in.</span>';el('mail-aan').focus();return;}
+  const fout=aan.find(a=>!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a));
+  if(fout){st.innerHTML='<span style="color:#b91c1c">Ongeldig e-mailadres: '+esc(fout)+'</span>';return;}
+  if(!tekst.includes('?vorm=')){st.innerHTML='<span style="color:#b91c1c">De invullink ontbreekt in de tekst. Klik opnieuw op “Mail de link”.</span>';return;}
+  const btn=el('btn-mail-verstuur');btn.disabled=true;btn.textContent='Bezig met versturen…';st.textContent='';
+  try{
+    const headers={'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY};
+    if(sb){const {data:{session}}=await sb.auth.getSession();if(session)headers['Authorization']='Bearer '+session.access_token;}
+    const res=await fetch(FN_UITNODIGING,{method:'POST',headers,body:JSON.stringify({aan,onderwerp,tekst,vorm:code})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||data.error)throw new Error(data.error||('HTTP '+res.status));
+    el('mail-panel').innerHTML='<div class="banner ok">Uitnodiging voor <b>'+esc(BANK.formulieren[code].kort)+'</b> verstuurd naar '+esc((data.aan||aan).join(', '))+' &#10003;</div>';
+    el('link-status').textContent='';
+  }catch(e){
+    st.innerHTML='<span style="color:#b91c1c"><b>Versturen is niet gelukt.</b> '+esc(e.message||'Onbekende fout')+'</span>';
+    btn.disabled=false;btn.textContent='Versturen';
+  }
+}
+
+/* ===================== invuller zonder geldige link ===================== */
+function renderInvullerDashboard(){
+  MODE='invuller';
+  let h='<div class="top"><div><span class="brand">the<span class="accent">fallacy</span>machine</span>'
+    +'<span class="brand-sub">Slaapgewoonten kind (CSHQ) &middot; '+praktijkNaam()+'</span></div>'
+    +'<div class="top-right"><span class="user-pill"><span class="dot"></span><span>'+esc(currentUser&&currentUser.email||'')+'</span></span>'
+    +'<button class="btn-logout" onclick="doLogout()">Afmelden</button></div></div>';
+  h+='<div class="banner info"><b>Deze pagina werkt enkel via de persoonlijke link die u van de praktijk kreeg.</b><br>'
+    +'Open de link uit de e-mail of het bericht van '+esc(behNaam())+' opnieuw; u komt dan rechtstreeks bij de gevraagde vragenlijst terecht. '
+    +'Hebt u geen link ontvangen, neem dan contact op met de praktijk.</div>';
+  h+='<div class="footer-teksten"><div class="klein">'+esc(privacyTekst())+'</div></div>';
+  el('app').innerHTML=h;el('app').style.display='block';window.scrollTo(0,0);
+}
+
+/* ===================== auth & init ===================== */
+function toonPraktijkLogin(aan){
+  el('auth-invuller').style.display=aan?'none':'block';
+  el('auth-praktijk').style.display=aan?'block':'none';
+  el('auth-msg').innerHTML='';
+}
+async function stuurMagicLink(){
+  const email=el('auth-email').value.trim();
+  const btn=el('auth-btn'),msg=el('auth-msg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.innerHTML='<div class="msg err">Vul een geldig e-mailadres in</div>';return;}
+  btn.disabled=true;btn.textContent='Bezig…';
+  const redirect=location.origin+location.pathname+location.search;
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});
+  btn.disabled=false;btn.textContent='Stuur mij een aanmeldlink';
+  if(error){msg.innerHTML='<div class="msg err">'+esc(error.message)+'</div>';return;}
+  msg.innerHTML='<div class="msg" style="background:#dcfce7;color:#166534;border:1px solid #86efac">E-mail verzonden naar <b>'+esc(email)+'</b>.<br>Open uw mailbox en klik op de aanmeldlink — u komt dan meteen op de invulpagina terecht. U mag dit venster sluiten.</div>';
+}
+async function doLogin(){
+  const email=el('auth-p-email').value.trim(),pw=el('auth-p-pw').value;
+  const btn=el('auth-p-btn'),msg=el('auth-msg');
+  if(!email||!pw){msg.innerHTML='<div class="msg err">Vul email en wachtwoord in</div>';return;}
+  btn.disabled=true;btn.textContent='Bezig…';
+  const {error}=await sb.auth.signInWithPassword({email,password:pw});
+  btn.disabled=false;btn.textContent='Inloggen';
+  if(error){msg.innerHTML='<div class="msg err">'+esc(error.message)+'</div>';return;}
+  msg.innerHTML='';onLoggedIn();
+}
+async function doLogout(){await sb.auth.signOut();currentUser=null;IS_ARTS=false;el('app').style.display='none';toonPraktijkLogin(false);el('auth-overlay').style.display='flex';}
+async function onLoggedIn(){
+  const {data:{user}}=await sb.auth.getUser();
+  currentUser=user;
+  try{
+    const {data:access}=await sb.from('user_tool_access').select('tool_id').eq('user_id',user.id).eq('tool_id',TOOL_ID).maybeSingle();
+    IS_ARTS=!!access;
+  }catch(_){IS_ARTS=false;}
+  el('auth-overlay').style.display='none';
+  if(VORM&&BANK.formulieren[VORM]){renderForm(VORM,IS_ARTS?'arts':'invuller');}
+  else if(IS_ARTS){renderDashboard();}
+  else{renderInvullerDashboard();}
+}
+(function init(){
+  try{ if(!isFrank()){ const sub=document.querySelector('#auth-overlay .sub'); if(sub) sub.textContent='Praktijk — vragenlijsten'; } }catch(_){}
+  if(!window.supabase){
+    document.body.insertAdjacentHTML('afterbegin','<div class="wrap"><div class="banner err">De pagina kon niet volledig laden. Controleer uw internetverbinding en vernieuw de pagina.</div></div>');
+    return;
+  }
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.getSession().then(({data:{session}})=>{ if(session)onLoggedIn(); else el('auth-overlay').style.display='flex'; });
+  sb.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_IN'&&!currentUser){onLoggedIn();} });
+})();
+</script>
+</body>
+</html>
