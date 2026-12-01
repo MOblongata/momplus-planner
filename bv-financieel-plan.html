@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Financieel plan BV — MIND+</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light;--ind:#4f46e5;--ind-d:#4338ca;--ind-l:#eef2ff;--line:#e5e7eb;--txt:#1f2937;--mut:#6b7280;--bg:#f0f2f5;--teal:#0f766e;--teal-l:#ccfbf1;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--txt);background:var(--bg);min-height:100vh;line-height:1.45;}
+button,input,select,textarea{font-family:inherit;}
+/* ===== Auth overlay ===== */
+.auth-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;}
+.auth-card{background:#fff;border-radius:14px;padding:30px;max-width:390px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.2);}
+.auth-card h1{font-size:21px;font-weight:700;color:#1f2937;margin-bottom:6px;text-align:center;}
+.auth-card .sub{font-size:13px;color:#6b7280;text-align:center;margin-bottom:22px;line-height:1.5;}
+.auth-card label{display:block;font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;}
+.auth-card input{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px;}
+.auth-card input:focus{outline:none;border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.15);}
+.auth-card .btn-auth{width:100%;background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;}
+.auth-card .btn-auth:hover{background:#4338ca;}.auth-card .btn-auth:disabled{opacity:.6;cursor:wait;}
+.auth-card .msg{padding:9px 12px;border-radius:7px;font-size:12px;margin-bottom:10px;}
+.auth-card .msg.err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.auth-card .onder{font-size:12px;color:#6b7280;text-align:center;margin-top:16px;line-height:1.5;}
+.auth-card .onder a{color:#4f46e5;font-weight:600;}
+/* ===== Kader ===== */
+.wrap{max-width:1080px;margin:0 auto;padding:22px 22px 120px;}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
+.brand{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:-.4px;}
+.brand .accent{color:#4f46e5;}
+.brand-sub{display:block;font-size:11.5px;color:#9ca3af;font-weight:500;margin-top:2px;}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.back-link{font-size:12.5px;color:#6b7280;text-decoration:none;padding:7px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;}
+.back-link:hover{background:#f9fafb;color:#4f46e5;border-color:#c7d2fe;}
+.user-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;background:#ede9fe;color:#6d28d9;border-radius:18px;font-size:12.5px;font-weight:600;}
+.user-pill .dot{width:8px;height:8px;border-radius:50%;background:#10b981;}
+.btn-logout{background:#fff;border:1px solid #e5e7eb;color:#6b7280;padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer;}
+.btn-logout:hover{background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+.banner{border-radius:10px;padding:12px 15px;font-size:13px;line-height:1.5;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.banner.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.banner.err{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;}
+.banner.ok{background:#dcfce7;border:1px solid #86efac;color:#166534;}
+.banner .ruimte{flex:1;min-width:200px;}
+/* ===== Stappen ===== */
+.steps{position:sticky;top:0;z-index:40;background:var(--bg);padding:8px 0 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;}
+.step{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:#374151;border-radius:20px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.step:hover{border-color:#c7d2fe;color:var(--ind);}
+.step.actief{background:var(--ind);border-color:var(--ind);color:#fff;}
+.step .nr{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#f3f4f6;color:#6b7280;font-size:11px;}
+.step.actief .nr{background:rgba(255,255,255,.22);color:#fff;}
+.step .tel{font-weight:500;font-size:11px;opacity:.75;}
+.step.gevuld .nr{background:#d1fae5;color:#047857;}
+.step.actief.gevuld .nr{background:rgba(255,255,255,.22);color:#fff;}
+/* ===== Panelen ===== */
+.panel{display:none;}
+.panel.actief{display:block;}
+.card{background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 1px 4px rgba(0,0,0,.05);border:1px solid #f3f4f6;margin-bottom:14px;}
+.card h2{font-size:18px;font-weight:700;margin-bottom:6px;letter-spacing:-.2px;}
+.card h3{font-size:14.5px;font-weight:700;margin-bottom:4px;color:#111827;}
+.card .intro{color:#4b5563;font-size:13.5px;max-width:78ch;}
+.card .hulp{color:var(--mut);font-size:12.5px;margin-bottom:10px;max-width:78ch;}
+.card ul.punten{margin:10px 0 0 18px;color:#374151;font-size:13.5px;}
+.card ul.punten li{margin-bottom:5px;}
+.nota{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:9px;padding:10px 13px;font-size:12.5px;margin-top:12px;}
+.legende{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.legende div{border-radius:10px;padding:11px 13px;font-size:12.5px;border:1px solid var(--line);}
+.legende b{display:block;font-size:13px;margin-bottom:2px;}
+.legende .l-bv{background:var(--ind-l);border-color:#c7d2fe;color:#3730a3;}
+.legende .l-prive{background:var(--teal-l);border-color:#99f6e4;color:#115e59;}
+.legende .l-nvt{background:#f3f4f6;color:#4b5563;}
+/* ===== Velden ===== */
+input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13.5px;background:#fff;color:var(--txt);}
+input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--ind);box-shadow:0 0 0 3px rgba(79,70,229,.13);}
+input:disabled,select:disabled,textarea:disabled{background:#f9fafb;color:#6b7280;cursor:not-allowed;}
+textarea{resize:vertical;min-height:70px;}
+input.num{text-align:right;}
+.vragen{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:12px;}
+.vraag.breed{grid-column:1 / -1;}
+.vraag label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:5px;}
+.vraag .hulp{margin-bottom:5px;font-size:12px;}
+.verplicht{font-weight:500;color:#b45309;font-size:11px;}
+/* ===== Tabellen ===== */
+.tabelwrap{overflow-x:auto;margin-top:10px;}
+table.matrix{border-collapse:collapse;width:100%;min-width:680px;}
+table.matrix th,table.matrix td{padding:5px 6px;text-align:left;vertical-align:middle;}
+table.matrix thead th{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid var(--line);padding-bottom:8px;}
+table.matrix tbody th{font-weight:500;font-size:13px;color:#374151;min-width:210px;max-width:300px;}
+table.matrix tbody tr+tr th,table.matrix tbody tr+tr td{border-top:1px solid #f3f4f6;}
+table.matrix td.smal{width:96px;}
+table.matrix td.breed{min-width:200px;}
+.rij-naam{display:flex;gap:6px;align-items:center;}
+.btn-del{flex:0 0 auto;width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:#fff;color:#9ca3af;cursor:pointer;font-size:14px;line-height:1;}
+.btn-del:hover{background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+.btn-add{margin-top:10px;background:#fff;border:1px dashed #c7d2fe;color:var(--ind);border-radius:8px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer;}
+.btn-add:hover{background:var(--ind-l);}
+.berekend{margin-top:12px;background:var(--ind-l);border:1px solid #c7d2fe;color:#3730a3;border-radius:9px;padding:10px 13px;font-size:12.5px;}
+.berekend b{font-weight:700;}
+/* ===== Posten ===== */
+.groepkop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.alles{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);}
+.alles button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:11.5px;font-weight:600;color:#374151;cursor:pointer;}
+.alles button:hover{border-color:#c7d2fe;color:var(--ind);}
+.posten{margin-top:10px;}
+.posten-kop,.post{display:grid;grid-template-columns:minmax(200px,1.5fr) 268px 100px 100px minmax(140px,1fr);gap:8px;align-items:center;}
+.posten-kop{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;padding:0 8px 8px;border-bottom:2px solid var(--line);}
+.post{padding:7px 8px;border-bottom:1px solid #f3f4f6;border-left:3px solid transparent;}
+.post.is-bv{border-left-color:var(--ind);background:#fafaff;}
+.post.is-prive{border-left-color:var(--teal);background:#f7fdfc;}
+.post.is-nvt{border-left-color:#d1d5db;background:#fafafa;}
+.post.is-nvt .post-naam{color:#9ca3af;text-decoration:line-through;}
+.post-naam{font-size:13px;color:#1f2937;}
+.keuze{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;}
+.kz{border:none;background:#fff;padding:7px 10px;font-size:12px;font-weight:600;color:#4b5563;cursor:pointer;border-right:1px solid var(--line);white-space:nowrap;}
+.kz:last-child{border-right:none;}
+.kz:hover{background:#f9fafb;}
+.kz:focus-visible{outline:2px solid var(--ind);outline-offset:-2px;}
+.kz.aan.kz-bv{background:var(--ind);color:#fff;}
+.kz.aan.kz-prive{background:var(--teal);color:#fff;}
+.kz.aan.kz-nvt{background:#6b7280;color:#fff;}
+.kz:disabled{cursor:not-allowed;opacity:.75;}
+.mob-label{display:none;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:3px;}
+/* ===== Vragen boekhouder ===== */
+.bvraag{display:grid;grid-template-columns:minmax(260px,1.3fr) 1fr;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #f3f4f6;}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer;}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--ind);flex:0 0 auto;}
+/* ===== Overzicht ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#fff;}
+.kpi .lab{font-size:11.5px;color:var(--mut);font-weight:600;}
+.kpi .val{font-size:19px;font-weight:700;margin-top:3px;letter-spacing:-.3px;}
+.kpi .sub{font-size:11.5px;color:var(--mut);margin-top:2px;}
+.kpi.k-bv{border-color:#c7d2fe;background:var(--ind-l);}
+.kpi.k-prive{border-color:#99f6e4;background:#f0fdfa;}
+table.ovz{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px;min-width:640px;}
+table.ovz th,table.ovz td{padding:7px 8px;border-bottom:1px solid #f3f4f6;text-align:right;white-space:nowrap;}
+table.ovz th:first-child,table.ovz td:first-child{text-align:left;white-space:normal;}
+table.ovz thead th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid var(--line);}
+table.ovz tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:none;}
+.voortgang{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.voortgang button{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:12.5px;cursor:pointer;text-align:left;color:#374151;}
+.voortgang button:hover{border-color:#c7d2fe;}
+.voortgang .leeg{color:#b45309;font-weight:600;}
+.voortgang .ok{color:#047857;font-weight:600;}
+/* ===== Actiebalk ===== */
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06);}
+.actionbar .in{max-width:1080px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.save-state{flex:1;min-width:170px;font-size:12.5px;color:var(--mut);}
+.save-state.vuil{color:#b45309;}
+.save-state.fout{color:#991b1b;}
+.btn{padding:9px 15px;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;}
+.btn-primary{background:var(--ind);color:#fff;}.btn-primary:hover{background:var(--ind-d);}
+.btn-ghost{background:#fff;border-color:var(--line);color:#374151;}.btn-ghost:hover{background:#f9fafb;}
+.btn-groen{background:#059669;color:#fff;}.btn-groen:hover{background:#047857;}
+.btn:disabled{opacity:.55;cursor:wait;}
+/* ===== Modal en toast ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal{background:#fff;border-radius:14px;max-width:470px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.3);}
+.modal h3{font-size:18px;font-weight:700;margin-bottom:8px;}
+.modal .tekst{font-size:13.5px;color:#374151;}
+.modal .tekst ul{margin:10px 0 0 18px;}
+.modal .tekst li{margin-bottom:4px;}
+.modal .knoppen{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9500;padding:10px 16px;border-radius:9px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:90vw;}
+.toast.ok{background:#065f46;color:#fff;}
+.toast.err{background:#991b1b;color:#fff;}
+.toast.info{background:#1f2937;color:#fff;}
+.footer{text-align:center;color:#9ca3af;font-size:11px;margin-top:26px;}
+.laden{padding:60px 20px;text-align:center;color:#9ca3af;}
+@media(max-width:900px){
+  .posten-kop{display:none;}
+  .post{grid-template-columns:1fr 1fr;padding:11px 8px;}
+  .post-naam,.post .keuze-cel,.post .opm{grid-column:1 / -1;}
+  .post-naam{font-weight:600;}
+  .mob-label{display:block;}
+  .kpis{grid-template-columns:1fr 1fr;}
+  .voortgang{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:640px){
+  .wrap{padding:14px 12px 150px;}
+  .vragen{grid-template-columns:1fr;}
+  .legende{grid-template-columns:1fr;}
+  .bvraag{grid-template-columns:1fr;}
+  .card{padding:16px 14px;}
+  .kz{padding:8px 9px;}
+  .voortgang{grid-template-columns:1fr;}
+  .actionbar .in{padding:9px 12px;}
+  .save-state{flex-basis:100%;}
+  .toast{bottom:auto;top:12px;}
+}
+@media(prefers-reduced-motion:no-preference){.post,.kz,.step{transition:background .12s,border-color .12s,color .12s;}}
+</style>
+</head>
+<body>
+
+<!-- ===== Login overlay ===== -->
+<div class="auth-overlay" id="auth-overlay" style="display:none">
+  <div class="auth-card">
+    <h1>Financieel plan BV</h1>
+    <p class="sub">Log in om je gegevens voor het financieel plan van MIND+ in te vullen</p>
+    <div id="auth-msg"></div>
+    <label for="auth-email">Email</label>
+    <input type="email" id="auth-email" placeholder="naam@voorbeeld.be" autocomplete="email">
+    <label for="auth-pw">Wachtwoord</label>
+    <input type="password" id="auth-pw" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn-auth" id="auth-btn" type="button">Inloggen</button>
+    <p class="onder">Nog geen account? <a href="index.html">Registreer eerst op de startpagina</a> met het e-mailadres waarop je de uitnodiging kreeg, en kom daarna terug naar deze pagina.</p>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <div>
+      <span class="brand">the<span class="accent">fallacy</span>machine</span>
+      <span class="brand-sub">Financieel plan · operationele BV · MIND+</span>
+    </div>
+    <div class="top-right">
+      <a class="back-link" href="index.html">← Alle tools</a>
+      <span class="user-pill"><span class="dot"></span><span id="user-name">…</span></span>
+      <button class="btn-logout" id="btn-logout" type="button">Uitloggen</button>
+    </div>
+  </div>
+  <div id="status-banner"></div>
+  <nav class="steps" id="steps" aria-label="Onderdelen"></nav>
+  <main id="panelen"><div class="laden">Laden…</div></main>
+  <div class="footer">Beveiligd via Supabase · enkel zichtbaar voor jou · bij verzenden gaat een kopie naar Frank</div>
+</div>
+
+<div class="actionbar" id="actionbar" style="display:none">
+  <div class="in">
+    <div class="save-state" id="save-state" aria-live="polite"></div>
+    <button class="btn btn-ghost" id="btn-vorige" type="button">← Vorige</button>
+    <button class="btn btn-ghost" id="btn-volgende" type="button">Volgende →</button>
+    <button class="btn btn-ghost" id="btn-opslaan" type="button">Opslaan</button>
+    <button class="btn btn-primary" id="btn-versturen" type="button">Opslaan en versturen</button>
+    <button class="btn btn-ghost" id="btn-heropen" type="button" style="display:none">Opnieuw openen om aan te passen</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg" style="display:none">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titel">
+    <h3 id="modal-titel"></h3>
+    <div class="tekst" id="modal-tekst"></div>
+    <div class="knoppen">
+      <button class="btn btn-ghost" id="modal-nee" type="button"></button>
+      <button class="btn btn-primary" id="modal-ja" type="button"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" style="display:none" role="status"></div>
+
+<script>
+'use strict';
+const SUPABASE_URL='https://zxkwkvihskufwahvonml.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4a3drdmloc2t1ZndhaHZvbm1sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4NzQ5ODQsImV4cCI6MjA5NTQ1MDk4NH0.bW1TCA6vIPUQHr8XWY7x6RBW18J-UcGz5KxcjGBQIes';
+const TOOL_ID='bv-financieel-plan';
+const FUNCTIE='bv-financieel-plan';
+
+/* ===================================================================
+   INHOUD — alle vragen en posten. Tekst aanpassen kan hier; laat de id's staan,
+   want daaronder worden de antwoorden bewaard.
+   =================================================================== */
+const MOMENTEN=[['start','Bij de start'],['m12','Na 12 maanden'],['m24','Na 24 maanden']];
+const KEUZES=[['bv','Via de BV'],['prive','Privé'],['nvt','Niet nodig']];
+const KEUZE_LABEL={bv:'Via de BV',prive:'Privé',nvt:'Niet nodig'};
+const PCOLS=[['duur','Duur (min)'],['tarief','Tarief (€)'],['start','Per week bij de start'],['m12','Per week na 12 maanden'],['m24','Per week na 24 maanden'],['opm','Opmerking']];
+const HOE=['Verkoop aan de BV','Verhuur aan de BV','Bruikleen aan de BV','Blijft van mij'];
+
+const SECTIES=[
+{id:'start',nr:'',kort:'Start',titel:'Financieel plan voor de operationele BV'},
+
+{id:'d1',nr:'1',kort:'Gegevens',titel:'Jouw gegevens en statuut',
+ intro:'Deze gegevens bepalen hoe jij in het plan komt: als oprichter, als zelfstandige die een bijdrage betaalt, of anders.',
+ blokken:[
+  {t:'vragen',p:'d1.q',items:[
+   {id:'naam',label:'Naam',verplicht:true},
+   {id:'discipline',label:'Discipline en functie binnen MIND+'},
+   {id:'rol',label:'Wat ga je bij MIND+ doen, en voor welke doelgroep?',type:'lang',hulp:'Twee à drie zinnen volstaan.'},
+   {id:'statuut',label:'Statuut',type:'keuze',opties:['Zelfstandige in hoofdberoep','Zelfstandige in bijberoep','Via eigen vennootschap','Bediende','Anders']},
+   {id:'vennootschap',label:'Eigen vennootschap: naam en ondernemingsnummer',ph:'Laat leeg als je er geen hebt'},
+   {id:'btw',label:'Btw-statuut',type:'keuze',opties:['Vrijgesteld','Btw-plichtig','Gemengd','Weet ik niet']},
+   {id:'conventie',label:'Conventiestatus (RIZIV)',type:'keuze',opties:['Geconventioneerd','Gedeeltelijk geconventioneerd','Niet geconventioneerd','Niet van toepassing']},
+   {id:'oprichter',label:'Word je mee oprichter en aandeelhouder van de BV?',type:'keuze',opties:['Ja','Nee','Nog te beslissen']},
+   {id:'oprichtervorm',label:'Zo ja: in eigen naam of via je vennootschap?',type:'keuze',opties:['In eigen naam','Via mijn vennootschap','Nog te beslissen','Niet van toepassing']},
+   {id:'bestuurder',label:'Wil je bestuurder worden?',type:'keuze',opties:['Ja','Nee','Nog te beslissen']},
+   {id:'startdatum',label:'Gewenste startdatum bij MIND+',ph:'bv. 1 maart 2027'},
+   {id:'elders',label:'Blijf je daarnaast elders werken? Waar en hoeveel dagdelen per week?',type:'lang'},
+   {id:'boekhouder',label:'Eigen boekhouder die mag overleggen met de boekhouder van MIND+ (naam en contact)',breed:true}
+  ]},
+  {t:'nota',tekst:'Identiteitsgegevens voor de akte, zoals je rijksregisternummer, bezorg je rechtstreeks aan de notaris of de boekhouder. Zet ze niet in dit formulier.'}
+ ]},
+
+{id:'d2',nr:'2',kort:'Inkomsten',titel:'Jouw verwachte activiteit en inkomsten',
+ intro:'Hier ramen we jouw omzet via MIND+: bruto, dus vóór afdracht of huur. We vragen drie momenten, omdat het plan een beginsituatie en een stand na 12 en na 24 maanden nodig heeft.',
+ blokken:[
+  {t:'matrix',p:'d2.m.aanw',titel:'2a · Je aanwezigheid',opm:true,rijen:[
+   {id:'dagdelen',label:'Dagdelen per week in het centrum'},
+   {id:'avond',label:'Waarvan avondblokken'},
+   {id:'buiten',label:'Uren per week voor MIND+ buiten het centrum (video, dossier, verslagen)'},
+   {id:'weken',label:'Werkweken per jaar'},
+   {id:'dagen',label:'Voorkeurdagen',type:'tekst'}
+  ]},
+  {t:'prestaties',p:'d2.p',titel:'2b · Je prestaties en tarieven',hulp:'Vul enkel de rijen in die voor jou gelden. Onderaan kan je een eigen prestatie toevoegen.',rijen:[
+   {id:'intake',label:'Intake of eerste consult'},
+   {id:'opvolg',label:'Opvolgconsult'},
+   {id:'diagnostiek',label:'Diagnostisch onderzoek of testing'},
+   {id:'technisch',label:'Technische prestatie (bv. EEG)'},
+   {id:'therapie',label:'Therapiesessie'},
+   {id:'groep',label:'Groepssessie of psycho-educatie'},
+   {id:'video',label:'Videoconsult'},
+   {id:'verslag',label:'Verslag of attest (indien aangerekend)'},
+   {id:'mdo',label:'Multidisciplinair overleg (indien vergoed)'}
+  ]},
+  {t:'berekend'},
+  {t:'matrix',p:'d2.m.omzet',titel:'2c · Je omzet samengevat',hulp:'Jouw eigen raming. De berekening hierboven is enkel een hulpmiddel.',rijen:[
+   {id:'omzet',label:'Verwachte bruto-omzet via MIND+ per maand (€)'},
+   {id:'noshow',label:'Verwacht percentage afzeggingen en no-shows (%)'},
+   {id:'zeker',label:'Hoe zeker ben je van deze raming?',type:'keuze',opties:['Laag','Gemiddeld','Hoog']}
+  ]},
+  {t:'vragen',p:'d2.q',titel:'2d · Aannames achter je cijfers',items:[
+   {id:'clienten',label:'Breng je bestaande cliënten mee? Hoeveel ongeveer?',hulp:'Enkel een aantal, geen namen.'},
+   {id:'tempo',label:'Hoe snel verwacht je je dagdelen gevuld te hebben?'},
+   {id:'innen',label:'Wie int je honorarium het best?',type:'keuze',opties:['Ikzelf','De BV','Geen voorkeur','Weet ik niet']},
+   {id:'bijdrage',label:'Welke bijdrage aan de BV vind je haalbaar?',ph:'in € per dagdeel of in % van je omzet'},
+   {id:'betaling',label:'Hoe word je betaald: meteen door de cliënt, via derdebetaler, op factuur? Met welke vertraging?',type:'lang'},
+   {id:'andere',label:'Andere inkomsten die via MIND+ zouden lopen (opleiding, supervisie, lezingen, expertise)',ph:'€ per jaar'},
+   {id:'minimum',label:'Optioneel: welk netto-inkomen uit MIND+ heb je minimaal nodig om de stap te zetten?'}
+  ]}
+ ]},
+
+{id:'d3',nr:'3',kort:'Eigen kosten',titel:'Jouw kosten, noden en inbreng',
+ intro:'Wat heb jij nodig om je werk bij MIND+ te doen, en wat breng je zelf mee? Duid per post aan waar de kost thuishoort.',
+ blokken:[
+  {t:'posten',p:'d3.k.eigen',titel:'3a · Wat je nodig hebt voor jouw discipline',hulp:'Voorbeeld: je beroepsaansprakelijkheid moet betaald worden, maar loopt meestal via je eigen (medische) vennootschap. Kies dan Privé. Een jaarbedrag? Deel door 12 of noteer het bij Opmerking.',rijen:[
+   {id:'kabinet',label:'Inrichting van je kabinet (bureau, stoelen, kasten, onderzoekstafel)'},
+   {id:'toestellen',label:'Medische of diagnostische toestellen'},
+   {id:'testmateriaal',label:'Testmateriaal en licenties (tests, vragenlijsten, scoringssoftware)'},
+   {id:'therapiemateriaal',label:'Therapie- en spelmateriaal'},
+   {id:'verbruik',label:'Verbruiksmateriaal'},
+   {id:'ict',label:'Laptop, tablet, telefoon'},
+   {id:'software',label:'Software voor jou persoonlijk (dossier, dicteren, agenda)'},
+   {id:'beroepsaansprakelijkheid',label:'Beroepsaansprakelijkheidsverzekering'},
+   {id:'beroepsvereniging',label:'Beroepsvereniging, erkenning, accreditering'},
+   {id:'opleiding',label:'Opleiding, supervisie, intervisie, congressen'},
+   {id:'literatuur',label:'Vakliteratuur en abonnementen'}
+  ]},
+  {t:'inbreng',p:'d3.i',titel:'3b · Wat je zelf meebrengt',rijen:[
+   {id:'meubilair',label:'Meubilair'},{id:'toestellen',label:'Toestellen'},{id:'testmateriaal',label:'Testmateriaal'},{id:'ict',label:'ICT'}
+  ]},
+  {t:'vragen',p:'d3.q',titel:'3c · Wat verandert er voor jou',items:[
+   {id:'wegvallend',label:'Welke kosten vallen weg of verschuiven als je naar MIND+ komt?',type:'lang',hulp:'Bijvoorbeeld de huur van je huidige praktijkruimte of een secretariaat.'},
+   {id:'ruimte',label:'Heb je specifieke noden voor je ruimte?',type:'lang',hulp:'Grootte, geluidsisolatie, wastafel, opbergruimte.'},
+   {id:'ondersteuning',label:'Heb je ondersteuning nodig van onthaal of verpleegkundige? Hoeveel uur per week?',breed:true}
+  ]}
+ ]},
+
+{id:'d4',nr:'4',kort:'Gezamenlijke kosten',titel:'Gemeenschappelijke kosten',
+ intro:'Dit is de lijst van wat we samen waarschijnlijk moeten bekostigen. Duid per post aan of die volgens jou via de BV moet lopen, privé blijft (ieder via zijn eigen vennootschap) of niet nodig is. Een raming mag, maar hoeft niet: je keuze is al waardevol.',
+ blokken:[
+  {t:'posten',p:'d4.k.A',titel:'A · Oprichting en structuur',rijen:[
+   {id:'notaris',label:'Notaris en oprichtingsakte'},
+   {id:'boekhouder',label:'Boekhouder: financieel plan en begeleiding bij de oprichting'},
+   {id:'inschrijving',label:'Inschrijving ondernemingsloket en registers'},
+   {id:'juridisch',label:'Juridisch advies: statuten, aandeelhoudersovereenkomst, overeenkomsten met zorgverleners, huurcontract'},
+   {id:'bank',label:'Zakelijke bankrekening en betaalterminal'},
+   {id:'voorkosten',label:'Kosten die al gemaakt zijn vóór de oprichting (domeinnamen, software, advies)'}
+  ]},
+  {t:'posten',p:'d4.k.B',titel:'B · Pand',rijen:[
+   {id:'huur',label:'Huur'},
+   {id:'waarborg',label:'Huurwaarborg'},
+   {id:'vergunning',label:'Functiewijziging en vergunning: dossierkosten, architect, landmeter'},
+   {id:'werken',label:'Aanpassingswerken: geluidsisolatie kabinetten, toegankelijkheid, sanitair'},
+   {id:'afwerking',label:'Schilderwerk, vloeren, verlichting'},
+   {id:'brand',label:'Brandveiligheid: blussers, noodverlichting, keuring'},
+   {id:'energie',label:'Elektriciteit, verwarming, water'},
+   {id:'internet',label:'Internet en telefonie'},
+   {id:'brandverzekering',label:'Brandverzekering en inboedel'},
+   {id:'schoonmaak',label:'Schoonmaak'},
+   {id:'onderhoud',label:'Onderhoud gebouw, tuin en parking'},
+   {id:'afval',label:'Afvalophaling'},
+   {id:'belastingen',label:'Belastingen op het pand, voor zover ten laste van de huurder'},
+   {id:'signalisatie',label:'Naambord, bewegwijzering, fietsenstalling'},
+   {id:'alarm',label:'Alarm, toegangscontrole, sleutelbeheer'}
+  ]},
+  {t:'posten',p:'d4.k.C',titel:'C · Inrichting van de gedeelde ruimtes',rijen:[
+   {id:'wachtruimte',label:'Wachtruimte: stoelen, tafel, speelhoek'},
+   {id:'onthaal',label:'Onthaal'},
+   {id:'vergaderruimte',label:'Vergader- en groepsruimte: tafel, stoelen, scherm'},
+   {id:'keuken',label:'Keuken en pauzeruimte'},
+   {id:'kabinetten',label:'Basisinrichting kabinetten'},
+   {id:'prikkelarm',label:'Prikkelarme inrichting: verlichting, akoestische panelen'},
+   {id:'kantoor',label:'Printer, scanner, papiervernietiger, afsluitbare kasten'}
+  ]},
+  {t:'posten',p:'d4.k.D',titel:'D · ICT, software en gegevensbescherming',rijen:[
+   {id:'dossier',label:'Elektronisch dossier: licenties per gebruiker'},
+   {id:'agenda',label:'Online agenda en afsprakensysteem, met herinneringen'},
+   {id:'email',label:'E-mail en samenwerkingsplatform'},
+   {id:'website',label:'Website: bouw, hosting, domeinnamen'},
+   {id:'portaal',label:'Portaal en vragenlijstenplatform: hosting en database'},
+   {id:'intern',label:'Intern platform voor taken en verslagen'},
+   {id:'video',label:'Videoconsultatie en beveiligde communicatie'},
+   {id:'netwerk',label:'Netwerk: wifi, router, firewall, back-up'},
+   {id:'gdpr',label:'Gegevensbescherming: advies, verwerkersovereenkomsten, functionaris'},
+   {id:'itsupport',label:'IT-ondersteuning'},
+   {id:'telefoon',label:'Telefoonnummer en bereikbaarheid onthaal'}
+  ]},
+  {t:'posten',p:'d4.k.E',titel:'E · Personeel en ondersteuning',rijen:[
+   {id:'onthaal',label:'Onthaal en secretariaat: eigen medewerker of extern'},
+   {id:'verpleegkundige',label:'Verpleegkundige (bv. intake, EEG): uren per week en loonkost'},
+   {id:'coordinatie',label:'Coördinatie en bestuur: vergoeding voor niet-klinisch werk'},
+   {id:'overleg',label:'Vergoeding voor teamoverleg'},
+   {id:'sociaal',label:'Sociaal secretariaat, arbeidsongevallenverzekering, preventiedienst'},
+   {id:'stagiairs',label:'Stagiairs en vrijwilligers'}
+  ]},
+  {t:'posten',p:'d4.k.F',titel:'F · Verzekeringen en administratie',rijen:[
+   {id:'ba',label:'Burgerlijke aansprakelijkheid (uitbating)'},
+   {id:'bestuurders',label:'Bestuurdersaansprakelijkheid'},
+   {id:'rechtsbijstand',label:'Rechtsbijstand'},
+   {id:'cyber',label:'Cyberverzekering'},
+   {id:'boekhouding',label:'Boekhouder en fiscalist, lopend'},
+   {id:'facturatie',label:'Facturatie, tarificatie en derdebetaler'},
+   {id:'bankkosten',label:'Bankkosten en kosten betaalterminal'},
+   {id:'vennootschap',label:'Jaarlijkse vennootschapsverplichtingen: bijdragen, neerlegging jaarrekening'},
+   {id:'reserve',label:'Reserve voor onvoorziene kosten'}
+  ]},
+  {t:'posten',p:'d4.k.G',titel:'G · Communicatie en opstart',rijen:[
+   {id:'huisstijl',label:'Logo en huisstijl'},
+   {id:'drukwerk',label:'Drukwerk: folders, kaartjes, briefpapier'},
+   {id:'fotografie',label:'Fotografie'},
+   {id:'opening',label:'Openingsmoment voor verwijzers en buurt'},
+   {id:'vindbaarheid',label:'Online vindbaarheid'}
+  ]},
+  {t:'posten',p:'d4.k.H',titel:'H · Zorgwerking',rijen:[
+   {id:'testmateriaal',label:'Gedeeld testmateriaal en licenties'},
+   {id:'psychoeducatie',label:'Materiaal voor psycho-educatie en groepssessies'},
+   {id:'toestellen',label:'Gedeelde toestellen (bv. EEG) en hun onderhoud'},
+   {id:'verbruik',label:'Verbruiksgoederen: koffie, papier, hygiëne'},
+   {id:'teamopleiding',label:'Teamopleiding en teamdagen'},
+   {id:'kwaliteit',label:'Kwaliteitsmeting en feedback van cliënten'}
+  ]}
+ ]},
+
+{id:'d5',nr:'5',kort:'Financiering',titel:'Financiering en startkapitaal',
+ intro:'De BV moet bij de start genoeg middelen hebben om minstens twee jaar normaal te kunnen werken. Hier brengen we in kaart wie wat kan en wil inbrengen. Je antwoorden zijn indicatief en binden je nog niet.',
+ blokken:[
+  {t:'vragen',p:'d5.q',items:[
+   {id:'bedrag',label:'Kan en wil je geld inbrengen in de BV? Indicatief bedrag (€)',num:true},
+   {id:'vorm',label:'In welke vorm?',type:'keuze',opties:['Inbreng tegen aandelen','Lening aan de BV','Beide','Geen van beide','Nog te beslissen']},
+   {id:'bron',label:'Vanuit privé of vanuit je eigen vennootschap?',type:'keuze',opties:['Privé','Eigen vennootschap','Beide','Niet van toepassing']},
+   {id:'borg',label:'Ben je bereid je persoonlijk borg te stellen voor een bankkrediet of huurwaarborg?',type:'keuze',opties:['Ja','Nee','Te bespreken']},
+   {id:'natura',label:'Breng je iets in natura in? (zie ook 3b)'},
+   {id:'rendement',label:'Verwacht je een rendement of terugbetaling? Op welke termijn?'},
+   {id:'overbrugging',label:'Optioneel: hoeveel maanden kan je een lager inkomen overbruggen tijdens de opstart?'},
+   {id:'ideeen',label:'Ideeën of contacten voor de financiering van de BV',type:'lang',hulp:'Bank, externe geldschieters, subsidies of steunmaatregelen. Deze tabel werken we samen met de boekhouder uit.'}
+  ]}
+ ]},
+
+{id:'d6',nr:'6',kort:'Vragen',titel:'Vragen voor de boekhouder',
+ intro:'Deze punten bepalen hoe de cijfers in het plan komen. Vink aan wat voor jou belangrijk is en noteer je voorkeur of bezorgdheid.',
+ blokken:[
+  {t:'bvragen',p:'d6.b',items:[
+   {id:'aandelen',label:'Wie richt op en met welke verdeling van aandelen: wij als persoon of onze eigen vennootschappen?'},
+   {id:'geldstroom',label:'Hoe loopt de geldstroom: int elke zorgverlener zelf en betaalt hij of zij een bijdrage aan de BV, of int de BV en betaalt ze door?'},
+   {id:'btw',label:'Btw: is wat de BV aan de zorgverleners levert (ruimte, onthaal, ICT) belast met btw, en bestaat er voor ons een vrijgestelde formule, zoals een kostendelende vereniging?'},
+   {id:'vergoeding',label:'Hoe vergoeden we bestuurders en niet-klinisch werk (coördinatie, vergaderingen)?'},
+   {id:'startvermogen',label:'Hoeveel startvermogen is toereikend voor ons plan, en welke buffer in maanden vaste kosten raadt de boekhouder aan?'},
+   {id:'voorkosten',label:'Kunnen kosten van vóór de oprichting (huur, domeinnamen, software, advies) door de BV worden overgenomen?'},
+   {id:'boekjaar',label:'Welk boekjaar en welke startdatum kiezen we?'},
+   {id:'schijnzelfstandigheid',label:'Overeenkomsten met zelfstandige zorgverleners: hoe vermijden we schijnzelfstandigheid?'},
+   {id:'deontologie',label:'Zijn er deontologische aandachtspunten voor een BV waarin artsen en andere zorgverleners samenwerken?'},
+   {id:'verzekeringen',label:'Welke verzekeringen zijn voor de BV verplicht en welke aangeraden?'},
+   {id:'facturatie',label:'Facturatie en derdebetaler: via welk systeem of welke dienst?'},
+   {id:'investeringen',label:'Investeringen: koopt de BV of koopt elke zorgverlener zelf?'},
+   {id:'vastgoed',label:'Hoe verhoudt de operationele BV zich tot een latere structuur voor het vastgoed?'},
+   {id:'subsidies',label:'Voor welke subsidies of steunmaatregelen komen we in aanmerking?'}
+  ]},
+  {t:'vragen',p:'d6.q',items:[
+   {id:'eigen',label:'Jouw eigen vragen en bezorgdheden',type:'lang'}
+  ]}
+ ]},
+
+{id:'ovz',nr:'',kort:'Overzicht en versturen',titel:'Overzicht'}
+];
+
+/* ===================================================================
+   STAAT
+   =================================================================== */
+let sb=null,currentUser=null;
+let state=nieuweStaat();
+let actief='start';
+let vuil=false,bezigOpslaan=false,wijzigTeller=0,autoTimer=null,laatstOpgeslagen=null,bezigVersturen=false;
+
+function nieuweStaat(){return {v:1,status:'concept',verzondenOp:null,aantalVerzonden:0,w:{},extra:{}};}
+function normaliseer(s){
+  const n=nieuweStaat();
+  if(!s||typeof s!=='object')return n;
+  if(s.status==='verzonden')n.status='verzonden';
+  n.verzondenOp=typeof s.verzondenOp==='string'?s.verzondenOp:null;
+  n.aantalVerzonden=Number(s.aantalVerzonden)||0;
+  if(s.w&&typeof s.w==='object')n.w=s.w;
+  if(s.extra&&typeof s.extra==='object'){
+    Object.keys(s.extra).forEach(p=>{
+      if(!vindBlok(p)||!Array.isArray(s.extra[p]))return;
+      n.extra[p]=s.extra[p].filter(x=>x&&/^[a-z0-9]{1,24}$/i.test(String(x.id))).map(x=>({id:String(x.id),naam:String(x.naam==null?'':x.naam).slice(0,200)}));
+    });
+  }
+  return n;
+}
+function RO(){return state.status==='verzonden';}
+function v(k){const x=state.w[k];return x==null?'':x;}
+function zet(k,val){if(val===''||val===false||val==null)delete state.w[k];else state.w[k]=val;}
+
+/* ===== Helpers ===== */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function $(id){return document.getElementById(id);}
+function fid(k){return 'f-'+String(k).replace(/[^a-zA-Z0-9]/g,'-');}
+function dis(){return RO()?' disabled':'';}
+function euro(n){return (n==null||!isFinite(n))?'—':new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);}
+function datumTijd(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';return d.toLocaleDateString('nl-BE',{day:'2-digit',month:'2-digit',year:'numeric'})+' om '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});}
+function uur(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});}
+
+// Bedragen soepel lezen: "1.250", "1 250,50", "± 500", "€ 80". Een vork ("500-600") tellen we niet op.
+function parseBedrag(s){
+  if(s==null)return null;
+  s=String(s).trim();if(!s)return null;
+  if(/\d\s*(-|–|à|tot)\s*\d/.test(s))return null;
+  let t=s.replace(/[^\d.,-]/g,'');
+  if(!/\d/.test(t))return null;
+  const neg=t.charAt(0)==='-';
+  t=t.replace(/-/g,'');
+  const lc=t.lastIndexOf(','),ld=t.lastIndexOf('.');
+  if(lc>-1&&ld>-1){
+    if(lc>ld)t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/,/g,'');
+  }else if(lc>-1){
+    const p=t.split(',');
+    if(p.length===2&&p[1].length<=2)t=p[0]+'.'+p[1];else t=t.replace(/,/g,'');
+  }else if(ld>-1){
+    const p=t.split('.');
+    if(!(p.length===2&&p[1].length!==3))t=t.replace(/\./g,'');
+  }
+  const n=parseFloat(t);
+  return isFinite(n)?(neg?-n:n):null;
+}
+
+function vindBlok(p){for(const s of SECTIES)for(const b of (s.blokken||[]))if(b.p===p)return b;return null;}
+function rijenVan(b){return b.rijen.concat((state.extra[b.p]||[]).map(x=>({id:x.id,label:x.naam||'',extra:true})));}
+function postBlokken(){const out=[];SECTIES.forEach(s=>(s.blokken||[]).forEach(b=>{if(b.t==='posten')out.push(b);}));return out;}
+function nieuwId(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
+
+/* ===================================================================
+   WEERGAVE
+   =================================================================== */
+function selectHtml(k,opties,id,aria){
+  const cur=v(k);
+  return '<select'+(id?' id="'+id+'"':'')+' data-k="'+k+'"'+(aria?' aria-label="'+esc(aria)+'"':'')+dis()+'><option value="">— kies —</option>'
+    +opties.map(o=>'<option value="'+esc(o)+'"'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+}
+function tekstVeld(k,o){
+  o=o||{};
+  return '<input type="text" data-k="'+k+'" value="'+esc(v(k))+'"'+(o.id?' id="'+o.id+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')
+    +(o.num?' inputmode="decimal" class="num"':(o.dec?' inputmode="decimal"':''))+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.uit?' disabled':dis())+'>';
+}
+function kopHtml(b){return (b.titel?'<h3>'+esc(b.titel)+'</h3>':'')+(b.hulp?'<div class="hulp">'+esc(b.hulp)+'</div>':'');}
+
+function rVragen(b){
+  return kopHtml(b)+'<div class="vragen">'+b.items.map(it=>{
+    const k=b.p+'.'+it.id,id=fid(k);
+    let veld;
+    if(it.type==='lang')veld='<textarea id="'+id+'" data-k="'+k+'" rows="3"'+(it.ph?' placeholder="'+esc(it.ph)+'"':'')+dis()+'>'+esc(v(k))+'</textarea>';
+    else if(it.type==='keuze')veld=selectHtml(k,it.opties,id);
+    else veld=tekstVeld(k,{id:id,ph:it.ph,dec:it.num});
+    return '<div class="vraag'+((it.type==='lang'||it.breed)?' breed':'')+'"><label for="'+id+'">'+esc(it.label)
+      +(it.verplicht?' <span class="verplicht">(nodig om te versturen)</span>':'')+'</label>'
+      +(it.hulp?'<div class="hulp">'+esc(it.hulp)+'</div>':'')+veld+'</div>';
+  }).join('')+'</div>';
+}
+
+function rMatrix(b){
+  let h=kopHtml(b)+'<div class="tabelwrap"><table class="matrix"><thead><tr><th></th>'
+    +MOMENTEN.map(m=>'<th>'+esc(m[1])+'</th>').join('')+(b.opm?'<th>Opmerking</th>':'')+'</tr></thead><tbody>';
+  b.rijen.forEach(r=>{
+    h+='<tr><th scope="row">'+esc(r.label)+'</th>';
+    MOMENTEN.forEach(m=>{
+      const k=b.p+'.'+r.id+'.'+m[0],aria=r.label+' — '+m[1];
+      h+='<td>'+(r.type==='keuze'?selectHtml(k,r.opties,null,aria):tekstVeld(k,{num:r.type!=='tekst',aria:aria}))+'</td>';
+    });
+    if(b.opm)h+='<td class="breed">'+tekstVeld(b.p+'.'+r.id+'.opm',{aria:r.label+' — opmerking'})+'</td>';
+    h+='</tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+
+function naamCel(b,r){
+  if(!r.extra)return esc(r.label);
+  return '<div class="rij-naam"><input type="text" data-x="'+b.p+'" data-xid="'+r.id+'" value="'+esc(r.label)+'" placeholder="Omschrijving" aria-label="Omschrijving van de eigen rij"'+dis()+'>'
+    +(RO()?'':'<button type="button" class="btn-del" data-del="'+b.p+'" data-xid="'+r.id+'" title="Rij verwijderen" aria-label="Rij verwijderen">✕</button>')+'</div>';
+}
+function addKnop(b,tekst){return RO()?'':'<button type="button" class="btn-add" data-add="'+b.p+'">＋ '+esc(tekst)+'</button>';}
+
+function rPrestaties(b){
+  let h=kopHtml(b)+'<div class="tabelwrap"><table class="matrix"><thead><tr><th>Type prestatie</th>'+PCOLS.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr></thead><tbody>';
+  rijenVan(b).forEach(r=>{
+    h+='<tr><th scope="row">'+naamCel(b,r)+'</th>';
+    PCOLS.forEach(c=>{
+      const k=b.p+'.'+r.id+'.'+c[0],aria=(r.label||'Eigen prestatie')+' — '+c[1];
+      h+='<td class="'+(c[0]==='opm'?'breed':'smal')+'">'+tekstVeld(k,{num:c[0]!=='opm',aria:aria})+'</td>';
+    });
+    h+='</tr>';
+  });
+  return h+'</tbody></table></div>'+addKnop(b,'Eigen prestatie toevoegen');
+}
+
+function rBerekend(){return '<div class="berekend" id="berekend"></div>';}
+function berekendTekst(){
+  const o=omzetBerekend();
+  const delen=MOMENTEN.map(m=>{
+    const x=o[m[0]];
+    if(x.week==null)return null;
+    return '<b>'+esc(m[1])+':</b> '+esc(euro(x.week))+' per week'+(x.maand!=null?' · ± '+esc(euro(x.maand))+' per maand ('+esc(String(x.weken))+' werkweken)':'');
+  }).filter(Boolean);
+  if(!delen.length)return 'Vul bij een prestatie het tarief en het aantal per week in, dan rekenen we hier je omzet per week uit. Met je werkweken per jaar (2a) komt er ook een bedrag per maand bij.';
+  return 'Berekend uit je prestaties (tarief × aantal per week): '+delen.join(' &nbsp;|&nbsp; ');
+}
+
+function rPosten(b){
+  let h='<div class="groepkop"><div>'+kopHtml(b)+'</div>'
+    +(RO()?'':'<div class="alles">Open posten in één keer: <button type="button" data-alles="bv" data-groep="'+b.p+'">Via de BV</button><button type="button" data-alles="prive" data-groep="'+b.p+'">Privé</button></div>')
+    +'</div><div class="posten"><div class="posten-kop"><span>Post</span><span>Waar hoort de kost?</span><span>Eenmalig (€)</span><span>Per maand (€)</span><span>Opmerking</span></div>';
+  rijenVan(b).forEach(r=>{
+    const basis=b.p+'.'+r.id,kzRuw=v(basis+'.keuze'),kz=KEUZE_LABEL[kzRuw]?kzRuw:'',nvt=kz==='nvt';
+    h+='<div class="post'+(kz?' is-'+kz:'')+'" data-rij="'+basis+'">'
+      +'<div class="post-naam">'+naamCel(b,r)+'</div>'
+      +'<div class="keuze-cel"><div class="keuze" role="group" aria-label="'+esc('Waar hoort de kost: '+(r.label||'eigen post'))+'">'
+      +KEUZES.map(z=>'<button type="button" class="kz kz-'+z[0]+(kz===z[0]?' aan':'')+'" data-kz="'+z[0]+'" aria-pressed="'+(kz===z[0]?'true':'false')+'"'+dis()+'>'+esc(z[1])+'</button>').join('')
+      +'</div></div>'
+      +'<div class="bedrag"><span class="mob-label">Eenmalig (€)</span>'+tekstVeld(basis+'.een',{num:true,ph:'€',aria:(r.label||'Eigen post')+' — eenmalig',uit:nvt||RO()})+'</div>'
+      +'<div class="bedrag"><span class="mob-label">Per maand (€)</span>'+tekstVeld(basis+'.mnd',{num:true,ph:'€',aria:(r.label||'Eigen post')+' — per maand',uit:nvt||RO()})+'</div>'
+      +'<div class="opm"><span class="mob-label">Opmerking</span>'+tekstVeld(basis+'.opm',{ph:'raming, bron, vanaf wanneer…',aria:(r.label||'Eigen post')+' — opmerking'})+'</div>'
+      +'</div>';
+  });
+  return h+'</div>'+addKnop(b,'Post toevoegen');
+}
+
+function rInbreng(b){
+  let h=kopHtml(b)+'<div class="tabelwrap"><table class="matrix"><thead><tr><th>Wat</th><th>Geschatte waarde (€)</th><th>Hoe</th><th>Opmerking</th></tr></thead><tbody>';
+  rijenVan(b).forEach(r=>{
+    const basis=b.p+'.'+r.id,lab=r.label||'Eigen inbreng';
+    h+='<tr><th scope="row">'+naamCel(b,r)+'</th>'
+      +'<td class="smal">'+tekstVeld(basis+'.waarde',{num:true,aria:lab+' — geschatte waarde'})+'</td>'
+      +'<td>'+selectHtml(basis+'.hoe',HOE,null,lab+' — hoe')+'</td>'
+      +'<td class="breed">'+tekstVeld(basis+'.opm',{aria:lab+' — opmerking'})+'</td></tr>';
+  });
+  return h+'</tbody></table></div>'+addKnop(b,'Iets anders toevoegen');
+}
+
+function rBvragen(b){
+  return b.items.map(it=>{
+    const kb=b.p+'.'+it.id+'.belangrijk',kn=b.p+'.'+it.id+'.nota';
+    return '<div class="bvraag"><label class="chk"><input type="checkbox" data-k="'+kb+'"'+(v(kb)?' checked':'')+dis()+'><span>'+esc(it.label)+'</span></label>'
+      +tekstVeld(kn,{ph:'Jouw voorkeur of bezorgdheid (optioneel)',aria:'Opmerking bij: '+it.label})+'</div>';
+  }).join('');
+}
+
+function rBlok(b){
+  if(b.t==='vragen')return rVragen(b);
+  if(b.t==='matrix')return rMatrix(b);
+  if(b.t==='prestaties')return rPrestaties(b);
+  if(b.t==='berekend')return rBerekend();
+  if(b.t==='posten')return rPosten(b);
+  if(b.t==='inbreng')return rInbreng(b);
+  if(b.t==='bvragen')return rBvragen(b);
+  if(b.t==='nota')return '<div class="nota">'+esc(b.tekst)+'</div>';
+  return '';
+}
+
+function rStart(){
+  return '<div class="card"><h2>Financieel plan voor de operationele BV</h2>'
+    +'<p class="intro">Onze boekhouder heeft voor de oprichting van de BV een financieel plan nodig, en dat steunt op cijfers per persoon: wat verwacht je via MIND+ te verdienen en welke kosten horen daarbij. Hier vul je jouw deel in.</p>'
+    +'<ul class="punten">'
+    +'<li><b>Deel 1 tot 3</b> gaan over jou: je statuut, je verwachte inkomsten en je eigen kosten.</li>'
+    +'<li><b>Deel 4 tot 6</b> gaan over wat we samen dragen, de financiering en de vragen voor de boekhouder.</li>'
+    +'<li>Een ruwe schatting is beter dan een leeg vak. Reken voorzichtig: liever realistisch dan optimistisch.</li>'
+    +'<li>Je hoeft niet alles in één keer te doen. Klik op <b>Opslaan</b> en ga later verder; alleen jij ziet je concept.</li>'
+    +'<li>Klaar? Klik op <b>Opslaan en versturen</b>. Frank krijgt dan je volledige invulling per mail.</li>'
+    +'</ul></div>'
+    +'<div class="card"><h3>Per kostenpost kies je waar die thuishoort</h3>'
+    +'<p class="hulp">Niet elke kost hoeft via de BV te lopen. Je beroepsaansprakelijkheid bijvoorbeeld moet betaald worden, maar loopt via je eigen (medische) vennootschap: die zet je op Privé.</p>'
+    +'<div class="legende">'
+    +'<div class="l-bv"><b>Via de BV</b>We betalen dit samen, centraal vanuit de BV.</div>'
+    +'<div class="l-prive"><b>Privé</b>Nodig, maar ieder betaalt het zelf of via zijn eigen vennootschap.</div>'
+    +'<div class="l-nvt"><b>Niet nodig</b>Deze post kan volgens jou wegvallen.</div>'
+    +'</div></div>'
+    +'<div class="card" style="text-align:center"><button type="button" class="btn btn-primary" data-goto="d1">'+(RO()?'Bekijk je invulling':'Begin met deel 1')+' →</button></div>';
+}
+
+/* ===== Berekeningen ===== */
+function omzetBerekend(){
+  const b=vindBlok('d2.p'),out={};
+  MOMENTEN.forEach(m=>{
+    let week=0,iets=false;
+    rijenVan(b).forEach(r=>{
+      const t=parseBedrag(v('d2.p.'+r.id+'.tarief')),n=parseBedrag(v('d2.p.'+r.id+'.'+m[0]));
+      if(t!==null&&n!==null){week+=t*n;iets=true;}
+    });
+    const weken=parseBedrag(v('d2.m.aanw.weken.'+m[0]));
+    out[m[0]]={week:iets?week:null,weken:weken,maand:(iets&&weken!==null)?week*weken/12:null};
+  });
+  return out;
+}
+function totalen(){
+  const leeg=()=>({een:0,mnd:0,n:0});
+  const res={groepen:[],bv:leeg(),prive:leeg(),open:leeg(),nvt:0,leeg:0,onleesbaar:0,posten:0};
+  postBlokken().forEach(b=>{
+    const g={titel:b.titel,bv:leeg(),prive:leeg(),open:leeg(),nvt:0,leeg:0};
+    rijenVan(b).forEach(r=>{
+      const basis=b.p+'.'+r.id,kz=v(basis+'.keuze');
+      const eenRaw=String(v(basis+'.een')).trim(),mndRaw=String(v(basis+'.mnd')).trim(),opm=String(v(basis+'.opm')).trim();
+      res.posten++;
+      if(kz==='nvt'){g.nvt++;return;}
+      const een=parseBedrag(eenRaw),mnd=parseBedrag(mndRaw);
+      if(eenRaw&&een===null)res.onleesbaar++;
+      if(mndRaw&&mnd===null)res.onleesbaar++;
+      if(!kz&&!eenRaw&&!mndRaw&&!opm){g.leeg++;return;}
+      const bak=kz==='bv'?g.bv:(kz==='prive'?g.prive:g.open);
+      bak.n++;bak.een+=een||0;bak.mnd+=mnd||0;
+    });
+    res.groepen.push(g);
+    ['bv','prive','open'].forEach(x=>{res[x].een+=g[x].een;res[x].mnd+=g[x].mnd;res[x].n+=g[x].n;});
+    res.nvt+=g.nvt;res.leeg+=g.leeg;
+  });
+  return res;
+}
+function aantalIngevuld(secId){
+  const pre=secId+'.';let n=0;
+  Object.keys(state.w).forEach(k=>{if(k.indexOf(pre)===0){const x=state.w[k];if(x===true||String(x).trim()!=='')n++;}});
+  return n;
+}
+function invulSecties(){return SECTIES.filter(s=>s.blokken);}
+
+function rOverzicht(){
+  const t=totalen(),o=omzetBerekend();
+  let h='<div class="card"><h2>Overzicht</h2><p class="intro">'+(RO()
+      ?'Dit is wat je verstuurd hebt. Wil je iets aanpassen, open je invulling dan opnieuw en verstuur een bijgewerkte versie.'
+      :'Kijk na of alles klopt. Je kan nog terug naar elk deel. Klik daarna onderaan op <b>Opslaan en versturen</b>.')+'</p>'
+    +'<div class="voortgang">'+invulSecties().map(s=>{
+      const n=aantalIngevuld(s.id);
+      return '<button type="button" data-goto="'+s.id+'"><span>Deel '+esc(s.nr)+' · '+esc(s.kort)+'</span><span class="'+(n?'ok':'leeg')+'">'+(n?n+' ingevuld':'nog leeg')+'</span></button>';
+    }).join('')+'</div></div>';
+
+  h+='<div class="card"><h3>Je kosten volgens je keuzes</h3>'
+    +'<div class="kpis">'
+    +'<div class="kpi k-bv"><div class="lab">Via de BV · eenmalig</div><div class="val">'+esc(euro(t.bv.een))+'</div><div class="sub">'+t.bv.n+' posten</div></div>'
+    +'<div class="kpi k-bv"><div class="lab">Via de BV · per maand</div><div class="val">'+esc(euro(t.bv.mnd))+'</div><div class="sub">'+esc(euro(t.bv.mnd*12))+' per jaar</div></div>'
+    +'<div class="kpi k-prive"><div class="lab">Privé · eenmalig</div><div class="val">'+esc(euro(t.prive.een))+'</div><div class="sub">'+t.prive.n+' posten</div></div>'
+    +'<div class="kpi k-prive"><div class="lab">Privé · per maand</div><div class="val">'+esc(euro(t.prive.mnd))+'</div><div class="sub">'+esc(euro(t.prive.mnd*12))+' per jaar</div></div>'
+    +'</div>'
+    +'<div class="tabelwrap"><table class="ovz"><thead><tr><th>Rubriek</th><th>BV eenmalig</th><th>BV per maand</th><th>Privé eenmalig</th><th>Privé per maand</th><th>Niet nodig</th><th>Nog te kiezen</th></tr></thead><tbody>'
+    +t.groepen.map(g=>'<tr><td>'+esc(g.titel)+'</td><td>'+esc(euro(g.bv.een))+'</td><td>'+esc(euro(g.bv.mnd))+'</td><td>'+esc(euro(g.prive.een))+'</td><td>'+esc(euro(g.prive.mnd))+'</td><td>'+g.nvt+'</td><td>'+(g.open.n+g.leeg)+'</td></tr>').join('')
+    +'</tbody><tfoot><tr><td>Totaal</td><td>'+esc(euro(t.bv.een))+'</td><td>'+esc(euro(t.bv.mnd))+'</td><td>'+esc(euro(t.prive.een))+'</td><td>'+esc(euro(t.prive.mnd))+'</td><td>'+t.nvt+'</td><td>'+(t.open.n+t.leeg)+'</td></tr></tfoot></table></div>'
+    +(t.open.n?'<div class="nota">Bij '+t.open.n+' post'+(t.open.n===1?'':'en')+' staat een bedrag of opmerking maar nog geen keuze (via de BV of privé). Die bedragen zitten niet in de totalen hierboven.</div>':'')
+    +(t.onleesbaar?'<div class="nota">'+t.onleesbaar+' bedrag'+(t.onleesbaar===1?' kon':'en konden')+' niet worden opgeteld (bijvoorbeeld een vork zoals 500-600). Frank ziet ze wel zoals je ze noteerde.</div>':'')
+    +'</div>';
+
+  h+='<div class="card"><h3>Je verwachte omzet via MIND+</h3><div class="tabelwrap"><table class="ovz"><thead><tr><th></th>'+MOMENTEN.map(m=>'<th>'+esc(m[1])+'</th>').join('')+'</tr></thead><tbody>'
+    +'<tr><td>Jouw raming per maand (2c)</td>'+MOMENTEN.map(m=>{const x=String(v('d2.m.omzet.omzet.'+m[0])).trim();const n=parseBedrag(x);return '<td>'+(x?esc(n!==null?euro(n):x):'—')+'</td>';}).join('')+'</tr>'
+    +'<tr><td>Berekend uit je prestaties, per maand (2b)</td>'+MOMENTEN.map(m=>'<td>'+esc(euro(o[m[0]].maand))+'</td>').join('')+'</tr>'
+    +'</tbody></table></div></div>';
+
+  if(!RO())h+='<div class="card" style="text-align:center"><p class="hulp" style="margin:0 auto 12px">Klaar met invullen? Je krijgt eerst nog een bevestigingsvraag.</p><button type="button" class="btn btn-primary" data-verstuur="1">Opslaan en versturen</button></div>';
+  return h;
+}
+
+function rSectie(s){
+  if(s.id==='start')return rStart();
+  if(s.id==='ovz')return rOverzicht();
+  let h='<div class="card"><h2>'+(s.nr?'Deel '+esc(s.nr)+' · ':'')+esc(s.titel)+'</h2>'+(s.intro?'<p class="intro">'+esc(s.intro)+'</p>':'')+'</div>';
+  // Vragen-, matrix- en notablokken delen een kaart; elke postengroep krijgt een eigen kaart.
+  s.blokken.forEach(b=>{
+    if(b.t==='berekend'||b.t==='nota')return;
+    h+='<div class="card">'+rBlok(b);
+    const i=s.blokken.indexOf(b),na=s.blokken[i+1];
+    if(na&&(na.t==='berekend'||na.t==='nota'))h+=rBlok(na);
+    h+='</div>';
+  });
+  return h;
+}
+
+function tekenStappen(){
+  $('steps').innerHTML=SECTIES.map(s=>{
+    const n=s.blokken?aantalIngevuld(s.id):0;
+    return '<button type="button" class="step'+(s.id===actief?' actief':'')+(n?' gevuld':'')+'" data-goto="'+s.id+'"'+(s.id===actief?' aria-current="step"':'')+'>'
+      +(s.nr?'<span class="nr">'+(n?'✓':esc(s.nr))+'</span>':'')+esc(s.kort)+'</button>';
+  }).join('');
+  const el=$('steps').querySelector('.actief');
+  if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'center'});
+}
+function tekenBanner(){
+  const el=$('status-banner');
+  if(RO()){
+    el.innerHTML='<div class="banner ok"><div class="ruimte"><b>Verzonden naar Frank'+(state.verzondenOp?' op '+esc(datumTijd(state.verzondenOp)):'')+'.</b> Je invulling staat op slot. Wil je iets aanpassen? Open ze opnieuw en verstuur een bijgewerkte versie.</div></div>';
+  }else if(state.aantalVerzonden>0){
+    el.innerHTML='<div class="banner info"><div class="ruimte">Je invulling staat opnieuw open. Frank heeft je vorige versie nog. Klik op <b>Opslaan en versturen</b> als je klaar bent met aanpassen.</div></div>';
+  }else el.innerHTML='';
+}
+function tekenBalk(){
+  const i=SECTIES.findIndex(s=>s.id===actief);
+  $('btn-vorige').style.display=i>0?'':'none';
+  $('btn-volgende').style.display=i<SECTIES.length-1?'':'none';
+  $('btn-opslaan').style.display=RO()?'none':'';
+  $('btn-versturen').style.display=RO()?'none':'';
+  $('btn-heropen').style.display=RO()?'':'none';
+  tekenOpslagStatus();
+}
+function tekenOpslagStatus(fout){
+  const el=$('save-state');el.className='save-state';
+  if(RO()){el.textContent='Verzonden'+(state.verzondenOp?' op '+datumTijd(state.verzondenOp):'')+'.';return;}
+  if(fout){el.className='save-state fout';el.textContent='Opslaan mislukt: '+fout+' — je invoer staat nog op het scherm.';return;}
+  if(bezigOpslaan){el.textContent='Bezig met opslaan…';return;}
+  if(vuil){el.className='save-state vuil';el.textContent='Wijzigingen nog niet opgeslagen.';return;}
+  el.textContent=laatstOpgeslagen?'Concept opgeslagen om '+uur(laatstOpgeslagen)+'.':'Nog niets opgeslagen.';
+}
+function tekenAlles(){
+  $('panelen').innerHTML=SECTIES.map(s=>'<section class="panel'+(s.id===actief?' actief':'')+'" data-sec="'+s.id+'">'+rSectie(s)+'</section>').join('');
+  const be=$('berekend');if(be)be.innerHTML=berekendTekst();
+  tekenStappen();tekenBanner();tekenBalk();
+}
+function ga(id,bovenaan){
+  if(!SECTIES.some(s=>s.id===id))return;
+  actief=id;
+  document.querySelectorAll('#panelen .panel').forEach(p=>{
+    const aan=p.getAttribute('data-sec')===id;
+    p.classList.toggle('actief',aan);
+    if(aan&&id==='ovz')p.innerHTML=rOverzicht();
+  });
+  tekenStappen();tekenBalk();
+  if(bovenaan!==false)window.scrollTo({top:0,behavior:'auto'});
+}
+
+/* ===================================================================
+   INVOER
+   =================================================================== */
+function markeerVuil(){
+  vuil=true;wijzigTeller++;tekenOpslagStatus();
+  clearTimeout(autoTimer);
+  autoTimer=setTimeout(()=>{if(vuil&&!RO()&&currentUser)bewaar(true);},20000);
+}
+let rekenTimer=null;
+function herreken(){clearTimeout(rekenTimer);rekenTimer=setTimeout(()=>{const be=$('berekend');if(be)be.innerHTML=berekendTekst();},180);}
+
+function bijInvoer(e){
+  if(RO())return;
+  const t=e.target;
+  if(t.hasAttribute('data-k')){
+    const k=t.getAttribute('data-k'),nieuw=t.type==='checkbox'?(t.checked?true:''):t.value;
+    if(v(k)===nieuw)return;
+    zet(k,nieuw);
+    markeerVuil();
+    if(k.indexOf('d2.')===0)herreken();
+  }else if(t.hasAttribute('data-x')){
+    const lijst=state.extra[t.getAttribute('data-x')]||[];
+    const rij=lijst.find(x=>x.id===t.getAttribute('data-xid'));
+    if(rij&&rij.naam!==t.value){rij.naam=t.value;markeerVuil();}
+  }
+}
+function bijKlik(e){
+  const t=e.target.closest('button,[data-goto]');
+  if(!t)return;
+  if(t.hasAttribute('data-goto')){ga(t.getAttribute('data-goto'));return;}
+  if(t.hasAttribute('data-verstuur')){vraagVersturen();return;}
+  if(RO())return;
+  if(t.hasAttribute('data-kz')){
+    const rij=t.closest('.post');if(!rij)return;
+    const basis=rij.getAttribute('data-rij'),nieuw=v(basis+'.keuze')===t.getAttribute('data-kz')?'':t.getAttribute('data-kz');
+    zet(basis+'.keuze',nieuw);
+    rij.className='post'+(nieuw?' is-'+nieuw:'');
+    rij.querySelectorAll('.kz').forEach(b=>{const aan=b.getAttribute('data-kz')===nieuw;b.classList.toggle('aan',aan);b.setAttribute('aria-pressed',aan?'true':'false');});
+    rij.querySelectorAll('.bedrag input').forEach(i=>{i.disabled=nieuw==='nvt';});
+    markeerVuil();return;
+  }
+  if(t.hasAttribute('data-add')){
+    const p=t.getAttribute('data-add'),id=nieuwId();
+    (state.extra[p]=state.extra[p]||[]).push({id:id,naam:''});
+    markeerVuil();tekenAlles();
+    const inp=document.querySelector('input[data-x="'+p+'"][data-xid="'+id+'"]');if(inp)inp.focus();
+    return;
+  }
+  if(t.hasAttribute('data-del')){
+    const p=t.getAttribute('data-del'),id=t.getAttribute('data-xid');
+    state.extra[p]=(state.extra[p]||[]).filter(x=>x.id!==id);
+    const pre=p+'.'+id+'.';Object.keys(state.w).forEach(k=>{if(k.indexOf(pre)===0)delete state.w[k];});
+    markeerVuil();tekenAlles();return;
+  }
+  if(t.hasAttribute('data-alles')){
+    const b=vindBlok(t.getAttribute('data-groep')),kz=t.getAttribute('data-alles');
+    if(!b)return;
+    let n=0;rijenVan(b).forEach(r=>{const k=b.p+'.'+r.id+'.keuze';if(!v(k)){zet(k,kz);n++;}});
+    if(n){markeerVuil();tekenAlles();toast(n+' open post'+(n===1?'':'en')+' op "'+KEUZE_LABEL[kz]+'" gezet','info');}
+    else toast('Alle posten in deze rubriek hebben al een keuze','info');
+  }
+}
+
+/* ===================================================================
+   MODAL EN TOAST (geen browserdialogen)
+   =================================================================== */
+let modalKlaar=null;
+function vraag(o){
+  return new Promise(res=>{
+    $('modal-titel').textContent=o.titel;
+    $('modal-tekst').innerHTML=o.html;
+    $('modal-ja').textContent=o.ja;$('modal-nee').textContent=o.nee;
+    $('modal-ja').className='btn '+(o.jaKlasse||'btn-primary');
+    $('modal-bg').style.display='flex';
+    modalKlaar=ok=>{$('modal-bg').style.display='none';modalKlaar=null;res(ok);};
+    $('modal-nee').focus();
+  });
+}
+let toastTimer=null;
+function toast(tekst,soort){
+  const el=$('toast');el.textContent=tekst;el.className='toast '+(soort||'info');el.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.style.display='none';},soort==='err'?7000:3200);
+}
+
+/* ===================================================================
+   OPSLAAN EN VERSTUREN
+   =================================================================== */
+async function bewaar(stil){
+  if(!currentUser)return false;
+  for(let i=0;i<60&&bezigOpslaan;i++)await new Promise(r=>setTimeout(r,100));
+  if(bezigOpslaan)return false;
+  bezigOpslaan=true;tekenOpslagStatus();
+  const teller=wijzigTeller,nu=new Date().toISOString();
+  let fout=null;
+  try{
+    const {error}=await sb.from('tool_states').upsert({user_id:currentUser.id,tool_id:TOOL_ID,state:JSON.parse(JSON.stringify(state)),updated_at:nu},{onConflict:'user_id,tool_id'});
+    if(error)fout=error.message||'onbekende fout';
+  }catch(e){fout=(e&&e.message)||'geen verbinding';}
+  bezigOpslaan=false;
+  if(fout){tekenOpslagStatus(fout);if(!stil)toast('Opslaan mislukt: '+fout,'err');return false;}
+  laatstOpgeslagen=nu;
+  if(teller===wijzigTeller){vuil=false;clearTimeout(autoTimer);}
+  tekenOpslagStatus();tekenStappen();
+  if(!stil)toast('Opgeslagen als concept. Je kan later verdergaan.','ok');
+  return true;
+}
+
+async function callFn(payload){
+  const {data,error}=await sb.functions.invoke(FUNCTIE,{body:payload});
+  if(error){
+    let detail='';try{detail=(await error.context.json()).error;}catch(_){}
+    throw new Error(detail||error.message||'Onbekende fout');
+  }
+  if(data&&data.error)throw new Error(data.error);
+  return data;
+}
+
+async function vraagVersturen(){
+  if(RO()||bezigVersturen)return;
+  if(!String(v('d1.q.naam')).trim()){
+    ga('d1');toast('Vul eerst je naam in (deel 1), dan weet Frank van wie de gegevens komen.','err');
+    const el=$(fid('d1.q.naam'));if(el)el.focus();
+    return;
+  }
+  const t=totalen(),leeg=invulSecties().filter(s=>!aantalIngevuld(s.id));
+  const gekozen=t.bv.n+t.prive.n+t.nvt;
+  let html='<p>Je invulling wordt opgeslagen en naar Frank gemaild. Daarna staat ze op slot; je kan ze wel opnieuw openen om iets aan te passen.</p><ul>'
+    +'<li>'+gekozen+' van de '+t.posten+' kostenposten hebben een keuze.</li>'
+    +(leeg.length?'<li><b>Nog leeg:</b> '+leeg.map(s=>'deel '+esc(s.nr)+' ('+esc(s.kort.toLowerCase())+')').join(', ')+'.</li>':'<li>In elk deel staat iets ingevuld.</li>')
+    +'</ul>';
+  const ok=await vraag({titel:'Ben je zeker dat je klaar bent?',html:html,ja:'Ja, ik ben klaar: versturen',nee:'Nog niet, ik vul verder aan'});
+  if(!ok)return;
+  await verstuur();
+}
+
+async function verstuur(){
+  bezigVersturen=true;
+  const knop=$('btn-versturen');knop.disabled=true;knop.textContent='Bezig met versturen…';$('btn-opslaan').disabled=true;
+  try{
+    clearTimeout(autoTimer);
+    const bewaard=await bewaar(true);
+    if(!bewaard)throw new Error('opslaan lukte niet, dus er is niets verstuurd');
+    const r=bouwRapport();
+    const res=await callFn({actie:'verzenden',naam:String(v('d1.q.naam')).trim(),html:r.html,tekst:r.tekst});
+    state.status='verzonden';
+    state.verzondenOp=res.verzondenOp||new Date().toISOString();
+    state.aantalVerzonden=res.aantalVerzonden||(state.aantalVerzonden+1);
+    vuil=false;
+    if(res.statusBewaard===false){
+      // De mail is weg maar de status kon server-side niet bewaard worden: hier alsnog bewaren.
+      await sb.from('tool_states').upsert({user_id:currentUser.id,tool_id:TOOL_ID,state:JSON.parse(JSON.stringify(state)),updated_at:state.verzondenOp},{onConflict:'user_id,tool_id'});
+    }
+    laatstOpgeslagen=state.verzondenOp;
+    actief='ovz';tekenAlles();window.scrollTo({top:0,behavior:'auto'});
+    toast('Verzonden naar Frank. Bedankt!','ok');
+  }catch(e){
+    toast('Versturen mislukt: '+((e&&e.message)||'onbekende fout'),'err');
+  }finally{
+    bezigVersturen=false;knop.disabled=false;knop.textContent='Opslaan en versturen';$('btn-opslaan').disabled=false;
+  }
+}
+
+async function heropen(){
+  if(!RO())return;
+  const ok=await vraag({titel:'Invulling opnieuw openen?',html:'<p>Je kan dan weer alles aanpassen. Frank houdt je vorige versie; als je klaar bent verstuur je een bijgewerkte versie.</p>',ja:'Ja, opnieuw openen',nee:'Annuleren'});
+  if(!ok)return;
+  state.status='concept';
+  wijzigTeller++;vuil=true;
+  const gelukt=await bewaar(true);
+  if(!gelukt){state.status='verzonden';vuil=false;toast('Opnieuw openen lukte niet. Probeer het zo nog eens.','err');tekenAlles();return;}
+  tekenAlles();toast('Je invulling staat weer open.','ok');
+}
+
+/* ===================================================================
+   RAPPORT VOOR DE MAIL
+   =================================================================== */
+const RS={
+  h1:'font-size:20px;margin:0 0 4px;color:#1f2937;font-weight:700',
+  meta:'font-size:12.5px;color:#6b7280;margin:0 0 6px',
+  h2:'font-size:15px;margin:24px 0 8px;color:#4338ca;border-bottom:2px solid #e0e7ff;padding-bottom:4px;font-weight:700',
+  h3:'font-size:13px;margin:14px 0 6px;color:#374151;font-weight:700',
+  tbl:'border-collapse:collapse;width:100%;font-size:13px',
+  th:'text-align:left;padding:6px 8px;background:#f3f4f6;border:1px solid #e5e7eb;font-weight:600;color:#374151',
+  td:'padding:6px 8px;border:1px solid #e5e7eb;vertical-align:top;color:#1f2937',
+  leeg:'font-size:12.5px;color:#9ca3af;margin:4px 0'
+};
+function rcel(x){return esc(x).replace(/\n/g,'<br>');}
+function rTabel(kop,rijen,rechts){
+  rechts=rechts||[];
+  return '<table style="'+RS.tbl+'" cellpadding="0" cellspacing="0"><thead><tr>'+kop.map((k,i)=>'<th style="'+RS.th+(rechts.indexOf(i)>-1?';text-align:right':'')+'">'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'
+    +rijen.map(r=>'<tr>'+r.map((c,i)=>'<td style="'+RS.td+(rechts.indexOf(i)>-1?';text-align:right;white-space:nowrap':'')+'">'+rcel(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function euroPrecies(n){return new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR',minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}).format(n);}
+function bedragTekst(raw){raw=String(raw==null?'':raw).trim();if(!raw)return'';const n=parseBedrag(raw);return n!==null?euroPrecies(n):raw;}
+
+function bouwRapport(){
+  const naam=String(v('d1.q.naam')).trim()||'(naam niet ingevuld)';
+  const t=totalen(),o=omzetBerekend();
+  let h='<div style="font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Arial,sans-serif;color:#1f2937;max-width:820px;line-height:1.45">';
+  let tx='FINANCIEEL PLAN BV — GEGEVENS VAN '+naam.toUpperCase()+'\n';
+  h+='<h1 style="'+RS.h1+'">Financieel plan BV · gegevens van '+esc(naam)+'</h1>';
+  h+='<p style="'+RS.meta+'">MIND+ · operationele BV · ingevuld via thefallacymachine.com</p>';
+
+  // Samenvatting
+  h+='<h2 style="'+RS.h2+'">Samenvatting</h2>';
+  h+=rTabel(['Kosten volgens de keuzes','Eenmalig','Per maand','Aantal posten'],[
+    ['Via de BV (centraal)',euro(t.bv.een),euro(t.bv.mnd),String(t.bv.n)],
+    ['Privé (eigen vennootschap)',euro(t.prive.een),euro(t.prive.mnd),String(t.prive.n)],
+    ['Bedrag of opmerking zonder keuze',euro(t.open.een),euro(t.open.mnd),String(t.open.n)],
+    ['Niet nodig','','',String(t.nvt)],
+    ['Niet ingevuld','','',String(t.leeg)]
+  ],[1,2,3]);
+  tx+='\nSAMENVATTING\nVia de BV: '+euro(t.bv.een)+' eenmalig, '+euro(t.bv.mnd)+' per maand ('+t.bv.n+' posten)\nPrivé: '+euro(t.prive.een)+' eenmalig, '+euro(t.prive.mnd)+' per maand ('+t.prive.n+' posten)\nNiet nodig: '+t.nvt+' · zonder keuze: '+t.open.n+' · niet ingevuld: '+t.leeg+'\n';
+  h+='<div style="height:10px"></div>'+rTabel(['Verwachte omzet via MIND+'].concat(MOMENTEN.map(m=>m[1])),[
+    ['Eigen raming per maand'].concat(MOMENTEN.map(m=>bedragTekst(v('d2.m.omzet.omzet.'+m[0]))||'—')),
+    ['Berekend uit prestaties, per maand'].concat(MOMENTEN.map(m=>euro(o[m[0]].maand))),
+    ['Berekend uit prestaties, per week'].concat(MOMENTEN.map(m=>euro(o[m[0]].week)))
+  ],[1,2,3]);
+  if(t.onleesbaar)h+='<p style="'+RS.leeg+'">'+t.onleesbaar+' bedrag(en) konden niet worden opgeteld en staan hieronder zoals ingevuld.</p>';
+
+  invulSecties().forEach(s=>{
+    h+='<h2 style="'+RS.h2+'">Deel '+esc(s.nr)+' · '+esc(s.titel)+'</h2>';
+    tx+='\n\nDEEL '+s.nr+' — '+s.titel.toUpperCase()+'\n';
+    let ietsInSectie=false;
+    s.blokken.forEach(b=>{
+      let rijen=[],kop=null,rechts=[];
+      if(b.t==='vragen'){
+        kop=['Vraag','Antwoord'];
+        b.items.forEach(it=>{const x=String(v(b.p+'.'+it.id)).trim();if(x){rijen.push([it.label,x]);tx+='- '+it.label+': '+x.replace(/\n/g,' / ')+'\n';}});
+      }else if(b.t==='matrix'){
+        kop=[''].concat(MOMENTEN.map(m=>m[1]));if(b.opm)kop.push('Opmerking');
+        b.rijen.forEach(r=>{
+          const cellen=MOMENTEN.map(m=>String(v(b.p+'.'+r.id+'.'+m[0])).trim());
+          const opm=b.opm?String(v(b.p+'.'+r.id+'.opm')).trim():'';
+          if(cellen.some(Boolean)||opm){rijen.push([r.label].concat(cellen.map(c=>c||'—')).concat(b.opm?[opm]:[]));tx+='- '+r.label+': '+cellen.map((c,i)=>MOMENTEN[i][1]+' '+(c||'—')).join(', ')+(opm?' ('+opm+')':'')+'\n';}
+        });
+        rechts=[1,2,3];
+      }else if(b.t==='prestaties'){
+        kop=['Prestatie'].concat(PCOLS.map(c=>c[1]));
+        rijenVan(b).forEach(r=>{
+          const cellen=PCOLS.map(c=>String(v(b.p+'.'+r.id+'.'+c[0])).trim());
+          if(cellen.some(Boolean)){rijen.push([r.label||'(eigen prestatie)'].concat(cellen.map(c=>c||'—')));tx+='- '+(r.label||'(eigen prestatie)')+': '+cellen.map((c,i)=>PCOLS[i][1]+' '+(c||'—')).join(', ')+'\n';}
+        });
+        rechts=[1,2,3,4,5];
+      }else if(b.t==='posten'){
+        kop=['Post','Keuze','Eenmalig','Per maand','Opmerking'];
+        rijenVan(b).forEach(r=>{
+          const basis=b.p+'.'+r.id,kz=v(basis+'.keuze'),een=String(v(basis+'.een')).trim(),mnd=String(v(basis+'.mnd')).trim(),opm=String(v(basis+'.opm')).trim();
+          if(kz||een||mnd||opm){
+            const nvt=kz==='nvt';
+            rijen.push([r.label||'(eigen post)',kz?KEUZE_LABEL[kz]:'nog te kiezen',nvt?'':bedragTekst(een),nvt?'':bedragTekst(mnd),opm]);
+            tx+='- '+(r.label||'(eigen post)')+': '+(kz?KEUZE_LABEL[kz]:'nog te kiezen')+(!nvt&&een?', eenmalig '+bedragTekst(een):'')+(!nvt&&mnd?', per maand '+bedragTekst(mnd):'')+(opm?' ('+opm+')':'')+'\n';
+          }
+        });
+        rechts=[2,3];
+      }else if(b.t==='inbreng'){
+        kop=['Wat','Geschatte waarde','Hoe','Opmerking'];
+        rijenVan(b).forEach(r=>{
+          const basis=b.p+'.'+r.id,w=String(v(basis+'.waarde')).trim(),hoe=String(v(basis+'.hoe')).trim(),opm=String(v(basis+'.opm')).trim();
+          if(w||hoe||opm){rijen.push([r.label||'(eigen inbreng)',bedragTekst(w),hoe,opm]);tx+='- '+(r.label||'(eigen inbreng)')+': '+[bedragTekst(w),hoe,opm].filter(Boolean).join(', ')+'\n';}
+        });
+        rechts=[1];
+      }else if(b.t==='bvragen'){
+        kop=['Vraag','Belangrijk','Opmerking'];
+        b.items.forEach(it=>{
+          const bel=!!v(b.p+'.'+it.id+'.belangrijk'),nota=String(v(b.p+'.'+it.id+'.nota')).trim();
+          if(bel||nota){rijen.push([it.label,bel?'ja':'',nota]);tx+='- '+it.label+(bel?' [belangrijk]':'')+(nota?': '+nota:'')+'\n';}
+        });
+      }else return;
+      if(!rijen.length)return;
+      ietsInSectie=true;
+      if(b.titel){h+='<h3 style="'+RS.h3+'">'+esc(b.titel)+'</h3>';}
+      h+=rTabel(kop,rijen,rechts);
+    });
+    if(!ietsInSectie){h+='<p style="'+RS.leeg+'">Niets ingevuld.</p>';tx+='(niets ingevuld)\n';}
+  });
+  h+='</div>';
+  return {html:h,tekst:tx};
+}
+
+/* ===================================================================
+   AANMELDEN
+   =================================================================== */
+function toonLogin(fout){
+  $('app').style.display='none';$('actionbar').style.display='none';
+  $('auth-overlay').style.display='flex';
+  $('auth-msg').innerHTML=fout?'<div class="msg err">'+esc(fout)+'</div>':'';
+}
+async function doLogin(){
+  const email=$('auth-email').value.trim(),pw=$('auth-pw').value;
+  const btn=$('auth-btn'),msg=$('auth-msg');
+  if(!email||!pw){msg.innerHTML='<div class="msg err">Vul email en wachtwoord in</div>';return;}
+  btn.disabled=true;btn.textContent='Bezig…';
+  const {error}=await sb.auth.signInWithPassword({email:email,password:pw});
+  btn.disabled=false;btn.textContent='Inloggen';
+  if(error){msg.innerHTML='<div class="msg err">'+esc(error.message)+'</div>';return;}
+  msg.innerHTML='';$('auth-pw').value='';
+  onLoggedIn();
+}
+async function doLogout(){
+  if(vuil&&!RO())await bewaar(true);
+  await sb.auth.signOut();currentUser=null;state=nieuweStaat();vuil=false;
+  toonLogin();
+}
+async function onLoggedIn(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user){toonLogin();return;}
+  currentUser=user;
+  // Toegang: enkel wie in user_tool_access staat voor deze tool.
+  let {data:access}=await sb.from('user_tool_access').select('tool_id').eq('user_id',currentUser.id).eq('tool_id',TOOL_ID).maybeSingle();
+  if(!access){
+    // Toegang kan klaargezet zijn op het e-mailadres van een nieuw account: één keer laten opnemen.
+    try{const r=await callFn({actie:'toegang'});if(r&&r.toegang)access={tool_id:TOOL_ID};}catch(_){}
+  }
+  if(!access){
+    await sb.auth.signOut();currentUser=null;
+    toonLogin('Dit account heeft geen toegang tot deze tool. Vraag Frank om toegang.');
+    return;
+  }
+  $('auth-overlay').style.display='none';
+  $('app').style.display='block';
+  $('user-name').textContent=user.email||'ingelogd';
+  $('panelen').innerHTML='<div class="laden">Je invulling wordt geladen…</div>';
+  const {data,error}=await sb.from('tool_states').select('state,updated_at').eq('user_id',currentUser.id).eq('tool_id',TOOL_ID).maybeSingle();
+  if(error){
+    $('panelen').innerHTML='<div class="banner err">Je invulling kon niet geladen worden: '+esc(error.message)+'. Vernieuw de pagina om het opnieuw te proberen. Er is niets overschreven.</div>';
+    return;
+  }
+  state=normaliseer(data&&data.state);
+  laatstOpgeslagen=data?data.updated_at:null;
+  vuil=false;wijzigTeller=0;
+  actief=RO()?'ovz':'start';
+  $('actionbar').style.display='block';
+  tekenAlles();
+}
+
+/* ===== Init ===== */
+(async function init(){
+  $('auth-btn').addEventListener('click',doLogin);
+  $('auth-pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  $('btn-logout').addEventListener('click',doLogout);
+  $('panelen').addEventListener('input',bijInvoer);
+  $('panelen').addEventListener('change',bijInvoer);
+  $('panelen').addEventListener('click',bijKlik);
+  $('steps').addEventListener('click',bijKlik);
+  $('btn-opslaan').addEventListener('click',()=>bewaar(false));
+  $('btn-versturen').addEventListener('click',vraagVersturen);
+  $('btn-heropen').addEventListener('click',heropen);
+  $('btn-vorige').addEventListener('click',()=>{const i=SECTIES.findIndex(s=>s.id===actief);if(i>0)ga(SECTIES[i-1].id);});
+  $('btn-volgende').addEventListener('click',()=>{const i=SECTIES.findIndex(s=>s.id===actief);if(i<SECTIES.length-1)ga(SECTIES[i+1].id);});
+  $('modal-ja').addEventListener('click',()=>{if(modalKlaar)modalKlaar(true);});
+  $('modal-nee').addEventListener('click',()=>{if(modalKlaar)modalKlaar(false);});
+  $('modal-bg').addEventListener('click',e=>{if(e.target===$('modal-bg')&&modalKlaar)modalKlaar(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalKlaar)modalKlaar(false);});
+  // Bij het verlaten van het tabblad het concept stil bewaren.
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&vuil&&!RO()&&currentUser)bewaar(true);});
+
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)onLoggedIn();else toonLogin();
+})();
+</script>
+</body>
+</html>
