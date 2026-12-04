@@ -26,7 +26,7 @@ button,input,select,textarea{font-family:inherit;}
 .auth-card .onder{font-size:12px;color:#6b7280;text-align:center;margin-top:16px;line-height:1.5;}
 .auth-card .onder a{color:#4f46e5;font-weight:600;}
 /* ===== Kader ===== */
-.wrap{max-width:1080px;margin:0 auto;padding:22px 22px 120px;}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 22px 120px;}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;}
 .brand{font-size:20px;font-weight:700;color:#1f2937;letter-spacing:-.4px;}
 .brand .accent{color:#4f46e5;}
@@ -64,10 +64,12 @@ button,input,select,textarea{font-family:inherit;}
 .card ul.punten{margin:10px 0 0 18px;color:#374151;font-size:13.5px;}
 .card ul.punten li{margin-bottom:5px;}
 .nota{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:9px;padding:10px 13px;font-size:12.5px;margin-top:12px;}
-.legende{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+.legende{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px;}
 .legende div{border-radius:10px;padding:11px 13px;font-size:12.5px;border:1px solid var(--line);}
 .legende b{display:block;font-size:13px;margin-bottom:2px;}
-.legende .l-bv{background:var(--ind-l);border-color:#c7d2fe;color:#3730a3;}
+.legende .l-allen{background:var(--ind-l);border-color:#c7d2fe;color:#3730a3;}
+.legende .l-oprichters{background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;}
+.legende .l-nietik{background:#fff7ed;border-color:#fed7aa;color:#9a3412;}
 .legende .l-prive{background:var(--teal-l);border-color:#99f6e4;color:#115e59;}
 .legende .l-nvt{background:#f3f4f6;color:#4b5563;}
 /* ===== Velden ===== */
@@ -103,22 +105,27 @@ table.matrix td.breed{min-width:200px;}
 .alles button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:11.5px;font-weight:600;color:#374151;cursor:pointer;}
 .alles button:hover{border-color:#c7d2fe;color:var(--ind);}
 .posten{margin-top:10px;}
-.posten-kop,.post{display:grid;grid-template-columns:minmax(200px,1.5fr) 268px 100px 100px minmax(140px,1fr);gap:8px;align-items:center;}
+.posten-kop,.post{display:grid;grid-template-columns:minmax(190px,1.4fr) 462px 92px 92px minmax(120px,1fr);gap:8px;align-items:center;}
 .posten-kop{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;padding:0 8px 8px;border-bottom:2px solid var(--line);}
 .post{padding:7px 8px;border-bottom:1px solid #f3f4f6;border-left:3px solid transparent;}
-.post.is-bv{border-left-color:var(--ind);background:#fafaff;}
+.post.is-allen{border-left-color:var(--ind);background:#fafaff;}
+.post.is-oprichters{border-left-color:#7c3aed;background:#fbfaff;}
+.post.is-nietik{border-left-color:#c2410c;background:#fffaf5;}
+.post.is-bv{border-left-color:#f59e0b;background:#fffbeb;}
 .post.is-prive{border-left-color:var(--teal);background:#f7fdfc;}
 .post.is-nvt{border-left-color:#d1d5db;background:#fafafa;}
 .post.is-nvt .post-naam{color:#9ca3af;text-decoration:line-through;}
 .post-naam{font-size:13px;color:#1f2937;}
-.keuze{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;}
-.kz{border:none;background:#fff;padding:7px 10px;font-size:12px;font-weight:600;color:#4b5563;cursor:pointer;border-right:1px solid var(--line);white-space:nowrap;}
-.kz:last-child{border-right:none;}
-.kz:hover{background:#f9fafb;}
-.kz:focus-visible{outline:2px solid var(--ind);outline-offset:-2px;}
-.kz.aan.kz-bv{background:var(--ind);color:#fff;}
-.kz.aan.kz-prive{background:var(--teal);color:#fff;}
-.kz.aan.kz-nvt{background:#6b7280;color:#fff;}
+.keuze{display:flex;flex-wrap:wrap;gap:4px;}
+.kz{border:1px solid var(--line);border-radius:7px;background:#fff;padding:6px 8px;font-size:12px;font-weight:600;color:#4b5563;cursor:pointer;white-space:nowrap;}
+.kz:hover{background:#f9fafb;border-color:#c7d2fe;}
+.kz:focus-visible{outline:2px solid var(--ind);outline-offset:1px;}
+.kz.aan.kz-allen{background:var(--ind);border-color:var(--ind);color:#fff;}
+.kz.aan.kz-oprichters{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+.kz.aan.kz-nietik{background:#c2410c;border-color:#c2410c;color:#fff;}
+.kz.aan.kz-prive{background:var(--teal);border-color:var(--teal);color:#fff;}
+.kz.aan.kz-nvt{background:#6b7280;border-color:#6b7280;color:#fff;}
+.kies-verdeling{font-size:11.5px;font-weight:600;color:#b45309;margin-top:5px;}
 .kz:disabled{cursor:not-allowed;opacity:.75;}
 .mob-label{display:none;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:3px;}
 /* ===== Vragen boekhouder ===== */
@@ -132,6 +139,8 @@ table.matrix td.breed{min-width:200px;}
 .kpi .val{font-size:19px;font-weight:700;margin-top:3px;letter-spacing:-.3px;}
 .kpi .sub{font-size:11.5px;color:var(--mut);margin-top:2px;}
 .kpi.k-bv{border-color:#c7d2fe;background:var(--ind-l);}
+.kpi.k-opr{border-color:#ddd6fe;background:#f5f3ff;}
+.kpi.k-nietik{border-color:#fed7aa;background:#fff7ed;}
 .kpi.k-prive{border-color:#99f6e4;background:#f0fdfa;}
 table.ovz{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px;min-width:640px;}
 table.ovz th,table.ovz td{padding:7px 8px;border-bottom:1px solid #f3f4f6;text-align:right;white-space:nowrap;}
@@ -145,7 +154,7 @@ table.ovz tfoot td{font-weight:700;border-top:2px solid var(--line);border-botto
 .voortgang .ok{color:#047857;font-weight:600;}
 /* ===== Actiebalk ===== */
 .actionbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06);}
-.actionbar .in{max-width:1080px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.actionbar .in{max-width:1180px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .save-state{flex:1;min-width:170px;font-size:12.5px;color:var(--mut);}
 .save-state.vuil{color:#b45309;}
 .save-state.fout{color:#991b1b;}
@@ -168,7 +177,7 @@ table.ovz tfoot td{font-weight:700;border-top:2px solid var(--line);border-botto
 .toast.info{background:#1f2937;color:#fff;}
 .footer{text-align:center;color:#9ca3af;font-size:11px;margin-top:26px;}
 .laden{padding:60px 20px;text-align:center;color:#9ca3af;}
-@media(max-width:900px){
+@media(max-width:1140px){
   .posten-kop{display:none;}
   .post{grid-template-columns:1fr 1fr;padding:11px 8px;}
   .post-naam,.post .keuze-cel,.post .opm{grid-column:1 / -1;}
@@ -180,7 +189,6 @@ table.ovz tfoot td{font-weight:700;border-top:2px solid var(--line);border-botto
 @media(max-width:640px){
   .wrap{padding:14px 12px 150px;}
   .vragen{grid-template-columns:1fr;}
-  .legende{grid-template-columns:1fr;}
   .bvraag{grid-template-columns:1fr;}
   .card{padding:16px 14px;}
   .kz{padding:8px 9px;}
@@ -234,7 +242,7 @@ table.ovz tfoot td{font-weight:700;border-top:2px solid var(--line);border-botto
     <button class="btn btn-ghost" id="btn-volgende" type="button">Volgende →</button>
     <button class="btn btn-ghost" id="btn-opslaan" type="button">Opslaan</button>
     <button class="btn btn-primary" id="btn-versturen" type="button">Opslaan en versturen</button>
-    <button class="btn btn-ghost" id="btn-heropen" type="button" style="display:none">Opnieuw openen om aan te passen</button>
+    <button class="btn btn-primary" id="btn-heropen" type="button" style="display:none">Opnieuw openen om aan te passen</button>
   </div>
 </div>
 
@@ -262,8 +270,13 @@ const FUNCTIE='bv-financieel-plan';
    want daaronder worden de antwoorden bewaard.
    =================================================================== */
 const MOMENTEN=[['start','Bij de start'],['m12','Na 12 maanden'],['m24','Na 24 maanden']];
-const KEUZES=[['bv','Via de BV'],['prive','Privé'],['nvt','Niet nodig']];
-const KEUZE_LABEL={bv:'Via de BV',prive:'Privé',nvt:'Niet nodig'};
+// Wie draagt de kost? 'bv' is de oude keuze "Via de BV" (formulier v1): geen knop meer, maar bestaande
+// antwoorden blijven bewaard tot de invuller de verdeling kiest (alle gebruikers of enkel oprichters).
+const KEUZES=[['allen','Alle gebruikers'],['oprichters','Oprichters'],['nietik','Ik draag niet bij'],['prive','Privé'],['nvt','Niet nodig']];
+const KEUZE_LABEL={allen:'Alle gebruikers',oprichters:'Enkel oprichters',nietik:'Ik draag niet bij',prive:'Privé',nvt:'Niet nodig',bv:'Via de BV, verdeling nog te kiezen'};
+const KEUZE_UITLEG={allen:'Gezamenlijke kost, verdeeld over iedereen die in het centrum werkt',oprichters:'Gezamenlijke kost, enkel verdeeld over de oprichters',nietik:'Aan deze kost wil ik niet bijdragen',prive:'Nodig, maar ieder betaalt het zelf of via zijn eigen vennootschap',nvt:'Deze post kan wegvallen'};
+const BAKKEN=['allen','oprichters','nietik','prive','bv','open'];
+function geldigeKeuze(x){return KEUZE_LABEL[x]?x:'';}
 const PCOLS=[['duur','Duur (min)'],['tarief','Tarief (€)'],['start','Per week bij de start'],['m12','Per week na 12 maanden'],['m24','Per week na 24 maanden'],['opm','Opmerking']];
 const HOE=['Verkoop aan de BV','Verhuur aan de BV','Bruikleen aan de BV','Blijft van mij'];
 
@@ -330,7 +343,7 @@ const SECTIES=[
  ]},
 
 {id:'d3',nr:'3',kort:'Eigen kosten',titel:'Jouw kosten, noden en inbreng',
- intro:'Wat heb jij nodig om je werk bij MIND+ te doen, en wat breng je zelf mee? Duid per post aan waar de kost thuishoort.',
+ intro:'Wat heb jij nodig om je werk bij MIND+ te doen, en wat breng je zelf mee? Duid per post aan wie de kost draagt.',
  blokken:[
   {t:'posten',p:'d3.k.eigen',titel:'3a · Wat je nodig hebt voor jouw discipline',hulp:'Voorbeeld: je beroepsaansprakelijkheid moet betaald worden, maar loopt meestal via je eigen (medische) vennootschap. Kies dan Privé. Een jaarbedrag? Deel door 12 of noteer het bij Opmerking.',rijen:[
    {id:'kabinet',label:'Inrichting van je kabinet (bureau, stoelen, kasten, onderzoekstafel)'},
@@ -356,7 +369,7 @@ const SECTIES=[
  ]},
 
 {id:'d4',nr:'4',kort:'Gezamenlijke kosten',titel:'Gemeenschappelijke kosten',
- intro:'Dit is de lijst van wat we samen waarschijnlijk moeten bekostigen. Duid per post aan of die volgens jou via de BV moet lopen, privé blijft (ieder via zijn eigen vennootschap) of niet nodig is. Een raming mag, maar hoeft niet: je keuze is al waardevol.',
+ intro:'Dit is de lijst van wat we samen waarschijnlijk moeten bekostigen. Duid per post aan wie de kost volgens jou draagt: alle gebruikers van het centrum, enkel de oprichters, of ieder voor zich (privé). Wil je aan een post niet bijdragen of vind je ze niet nodig, dan kan je ook dat aanduiden. Een raming mag, maar hoeft niet: je keuze is al waardevol.',
  blokken:[
   {t:'posten',p:'d4.k.A',titel:'A · Oprichting en structuur',rijen:[
    {id:'notaris',label:'Notaris en oprichtingsakte'},
@@ -625,15 +638,15 @@ function berekendTekst(){
 
 function rPosten(b){
   let h='<div class="groepkop"><div>'+kopHtml(b)+'</div>'
-    +(RO()?'':'<div class="alles">Open posten in één keer: <button type="button" data-alles="bv" data-groep="'+b.p+'">Via de BV</button><button type="button" data-alles="prive" data-groep="'+b.p+'">Privé</button></div>')
-    +'</div><div class="posten"><div class="posten-kop"><span>Post</span><span>Waar hoort de kost?</span><span>Eenmalig (€)</span><span>Per maand (€)</span><span>Opmerking</span></div>';
+    +(RO()?'':'<div class="alles">Open posten in één keer: <button type="button" data-alles="allen" data-groep="'+b.p+'">Alle gebruikers</button><button type="button" data-alles="oprichters" data-groep="'+b.p+'">Oprichters</button><button type="button" data-alles="prive" data-groep="'+b.p+'">Privé</button></div>')
+    +'</div><div class="posten"><div class="posten-kop"><span>Post</span><span>Wie draagt de kost?</span><span>Eenmalig (€)</span><span>Per maand (€)</span><span>Opmerking</span></div>';
   rijenVan(b).forEach(r=>{
-    const basis=b.p+'.'+r.id,kzRuw=v(basis+'.keuze'),kz=KEUZE_LABEL[kzRuw]?kzRuw:'',nvt=kz==='nvt';
+    const basis=b.p+'.'+r.id,kz=geldigeKeuze(v(basis+'.keuze')),nvt=kz==='nvt';
     h+='<div class="post'+(kz?' is-'+kz:'')+'" data-rij="'+basis+'">'
       +'<div class="post-naam">'+naamCel(b,r)+'</div>'
-      +'<div class="keuze-cel"><div class="keuze" role="group" aria-label="'+esc('Waar hoort de kost: '+(r.label||'eigen post'))+'">'
-      +KEUZES.map(z=>'<button type="button" class="kz kz-'+z[0]+(kz===z[0]?' aan':'')+'" data-kz="'+z[0]+'" aria-pressed="'+(kz===z[0]?'true':'false')+'"'+dis()+'>'+esc(z[1])+'</button>').join('')
-      +'</div></div>'
+      +'<div class="keuze-cel"><div class="keuze" role="group" aria-label="'+esc('Wie draagt de kost: '+(r.label||'eigen post'))+'">'
+      +KEUZES.map(z=>'<button type="button" class="kz kz-'+z[0]+(kz===z[0]?' aan':'')+'" data-kz="'+z[0]+'" title="'+esc(KEUZE_UITLEG[z[0]])+'" aria-pressed="'+(kz===z[0]?'true':'false')+'"'+dis()+'>'+esc(z[1])+'</button>').join('')
+      +'</div>'+(kz==='bv'?'<div class="kies-verdeling">Stond op “Via de BV”. Kies: alle gebruikers of enkel oprichters.</div>':'')+'</div>'
       +'<div class="bedrag"><span class="mob-label">Eenmalig (€)</span>'+tekstVeld(basis+'.een',{num:true,ph:'€',aria:(r.label||'Eigen post')+' — eenmalig',uit:nvt||RO()})+'</div>'
       +'<div class="bedrag"><span class="mob-label">Per maand (€)</span>'+tekstVeld(basis+'.mnd',{num:true,ph:'€',aria:(r.label||'Eigen post')+' — per maand',uit:nvt||RO()})+'</div>'
       +'<div class="opm"><span class="mob-label">Opmerking</span>'+tekstVeld(basis+'.opm',{ph:'raming, bron, vanaf wanneer…',aria:(r.label||'Eigen post')+' — opmerking'})+'</div>'
@@ -684,10 +697,12 @@ function rStart(){
     +'<li>Je hoeft niet alles in één keer te doen. Klik op <b>Opslaan</b> en ga later verder; alleen jij ziet je concept.</li>'
     +'<li>Klaar? Klik op <b>Opslaan en versturen</b>. Frank krijgt dan je volledige invulling per mail.</li>'
     +'</ul></div>'
-    +'<div class="card"><h3>Per kostenpost kies je waar die thuishoort</h3>'
-    +'<p class="hulp">Niet elke kost hoeft via de BV te lopen. Je beroepsaansprakelijkheid bijvoorbeeld moet betaald worden, maar loopt via je eigen (medische) vennootschap: die zet je op Privé.</p>'
+    +'<div class="card"><h3>Per kostenpost kies je wie de kost draagt</h3>'
+    +'<p class="hulp">Niet elke kost hoeft door iedereen gedragen te worden. Je beroepsaansprakelijkheid bijvoorbeeld moet betaald worden, maar loopt via je eigen (medische) vennootschap: die zet je op Privé.</p>'
     +'<div class="legende">'
-    +'<div class="l-bv"><b>Via de BV</b>We betalen dit samen, centraal vanuit de BV.</div>'
+    +'<div class="l-allen"><b>Alle gebruikers</b>Gezamenlijke kost, verdeeld over iedereen die in het centrum werkt.</div>'
+    +'<div class="l-oprichters"><b>Enkel oprichters</b>Gezamenlijke kost, enkel verdeeld over de oprichters.</div>'
+    +'<div class="l-nietik"><b>Ik draag niet bij</b>De kost mag er komen, maar ik wil er niet aan meebetalen.</div>'
     +'<div class="l-prive"><b>Privé</b>Nodig, maar ieder betaalt het zelf of via zijn eigen vennootschap.</div>'
     +'<div class="l-nvt"><b>Niet nodig</b>Deze post kan volgens jou wegvallen.</div>'
     +'</div></div>'
@@ -710,11 +725,13 @@ function omzetBerekend(){
 }
 function totalen(){
   const leeg=()=>({een:0,mnd:0,n:0});
-  const res={groepen:[],bv:leeg(),prive:leeg(),open:leeg(),nvt:0,leeg:0,onleesbaar:0,posten:0};
+  const res={groepen:[],nvt:0,leeg:0,onleesbaar:0,posten:0};
+  BAKKEN.forEach(x=>{res[x]=leeg();});
   postBlokken().forEach(b=>{
-    const g={titel:b.titel,bv:leeg(),prive:leeg(),open:leeg(),nvt:0,leeg:0};
+    const g={titel:b.titel,nvt:0,leeg:0};
+    BAKKEN.forEach(x=>{g[x]=leeg();});
     rijenVan(b).forEach(r=>{
-      const basis=b.p+'.'+r.id,kz=v(basis+'.keuze');
+      const basis=b.p+'.'+r.id,kz=geldigeKeuze(v(basis+'.keuze'));
       const eenRaw=String(v(basis+'.een')).trim(),mndRaw=String(v(basis+'.mnd')).trim(),opm=String(v(basis+'.opm')).trim();
       res.posten++;
       if(kz==='nvt'){g.nvt++;return;}
@@ -722,15 +739,16 @@ function totalen(){
       if(eenRaw&&een===null)res.onleesbaar++;
       if(mndRaw&&mnd===null)res.onleesbaar++;
       if(!kz&&!eenRaw&&!mndRaw&&!opm){g.leeg++;return;}
-      const bak=kz==='bv'?g.bv:(kz==='prive'?g.prive:g.open);
+      const bak=g[kz||'open'];
       bak.n++;bak.een+=een||0;bak.mnd+=mnd||0;
     });
     res.groepen.push(g);
-    ['bv','prive','open'].forEach(x=>{res[x].een+=g[x].een;res[x].mnd+=g[x].mnd;res[x].n+=g[x].n;});
+    BAKKEN.forEach(x=>{res[x].een+=g[x].een;res[x].mnd+=g[x].mnd;res[x].n+=g[x].n;});
     res.nvt+=g.nvt;res.leeg+=g.leeg;
   });
   return res;
 }
+function bakCel(x){return x.n?esc(euro(x.een))+' + '+esc(euro(x.mnd))+'/mnd':'—';}
 function aantalIngevuld(secId){
   const pre=secId+'.';let n=0;
   Object.keys(state.w).forEach(k=>{if(k.indexOf(pre)===0){const x=state.w[k];if(x===true||String(x).trim()!=='')n++;}});
@@ -746,19 +764,23 @@ function rOverzicht(){
     +'<div class="voortgang">'+invulSecties().map(s=>{
       const n=aantalIngevuld(s.id);
       return '<button type="button" data-goto="'+s.id+'"><span>Deel '+esc(s.nr)+' · '+esc(s.kort)+'</span><span class="'+(n?'ok':'leeg')+'">'+(n?n+' ingevuld':'nog leeg')+'</span></button>';
-    }).join('')+'</div></div>';
+    }).join('')+'</div>'
+    +(RO()?'<div style="margin-top:14px"><button type="button" class="btn btn-primary" data-heropen="1">Opnieuw openen om aan te passen</button></div>':'')
+    +'</div>';
 
   h+='<div class="card"><h3>Je kosten volgens je keuzes</h3>'
     +'<div class="kpis">'
-    +'<div class="kpi k-bv"><div class="lab">Via de BV · eenmalig</div><div class="val">'+esc(euro(t.bv.een))+'</div><div class="sub">'+t.bv.n+' posten</div></div>'
-    +'<div class="kpi k-bv"><div class="lab">Via de BV · per maand</div><div class="val">'+esc(euro(t.bv.mnd))+'</div><div class="sub">'+esc(euro(t.bv.mnd*12))+' per jaar</div></div>'
-    +'<div class="kpi k-prive"><div class="lab">Privé · eenmalig</div><div class="val">'+esc(euro(t.prive.een))+'</div><div class="sub">'+t.prive.n+' posten</div></div>'
-    +'<div class="kpi k-prive"><div class="lab">Privé · per maand</div><div class="val">'+esc(euro(t.prive.mnd))+'</div><div class="sub">'+esc(euro(t.prive.mnd*12))+' per jaar</div></div>'
+    +'<div class="kpi k-bv"><div class="lab">Alle gebruikers · per maand</div><div class="val">'+esc(euro(t.allen.mnd))+'</div><div class="sub">'+esc(euro(t.allen.een))+' eenmalig · '+t.allen.n+' posten</div></div>'
+    +'<div class="kpi k-opr"><div class="lab">Enkel oprichters · per maand</div><div class="val">'+esc(euro(t.oprichters.mnd))+'</div><div class="sub">'+esc(euro(t.oprichters.een))+' eenmalig · '+t.oprichters.n+' posten</div></div>'
+    +'<div class="kpi k-prive"><div class="lab">Privé · per maand</div><div class="val">'+esc(euro(t.prive.mnd))+'</div><div class="sub">'+esc(euro(t.prive.een))+' eenmalig · '+t.prive.n+' posten</div></div>'
+    +'<div class="kpi k-nietik"><div class="lab">Ik draag niet bij</div><div class="val">'+t.nietik.n+' post'+(t.nietik.n===1?'':'en')+'</div><div class="sub">'+esc(euro(t.nietik.mnd))+' per maand · '+esc(euro(t.nietik.een))+' eenmalig</div></div>'
     +'</div>'
-    +'<div class="tabelwrap"><table class="ovz"><thead><tr><th>Rubriek</th><th>BV eenmalig</th><th>BV per maand</th><th>Privé eenmalig</th><th>Privé per maand</th><th>Niet nodig</th><th>Nog te kiezen</th></tr></thead><tbody>'
-    +t.groepen.map(g=>'<tr><td>'+esc(g.titel)+'</td><td>'+esc(euro(g.bv.een))+'</td><td>'+esc(euro(g.bv.mnd))+'</td><td>'+esc(euro(g.prive.een))+'</td><td>'+esc(euro(g.prive.mnd))+'</td><td>'+g.nvt+'</td><td>'+(g.open.n+g.leeg)+'</td></tr>').join('')
-    +'</tbody><tfoot><tr><td>Totaal</td><td>'+esc(euro(t.bv.een))+'</td><td>'+esc(euro(t.bv.mnd))+'</td><td>'+esc(euro(t.prive.een))+'</td><td>'+esc(euro(t.prive.mnd))+'</td><td>'+t.nvt+'</td><td>'+(t.open.n+t.leeg)+'</td></tr></tfoot></table></div>'
-    +(t.open.n?'<div class="nota">Bij '+t.open.n+' post'+(t.open.n===1?'':'en')+' staat een bedrag of opmerking maar nog geen keuze (via de BV of privé). Die bedragen zitten niet in de totalen hierboven.</div>':'')
+    +'<div class="tabelwrap"><table class="ovz"><thead><tr><th>Rubriek</th><th>Alle gebruikers</th><th>Enkel oprichters</th><th>Privé</th><th>Ik draag niet bij</th><th>Niet nodig</th><th>Nog te kiezen</th></tr></thead><tbody>'
+    +t.groepen.map(g=>'<tr><td>'+esc(g.titel)+'</td><td>'+bakCel(g.allen)+'</td><td>'+bakCel(g.oprichters)+'</td><td>'+bakCel(g.prive)+'</td><td>'+g.nietik.n+'</td><td>'+g.nvt+'</td><td>'+(g.open.n+g.leeg+g.bv.n)+'</td></tr>').join('')
+    +'</tbody><tfoot><tr><td>Totaal</td><td>'+bakCel(t.allen)+'</td><td>'+bakCel(t.oprichters)+'</td><td>'+bakCel(t.prive)+'</td><td>'+t.nietik.n+'</td><td>'+t.nvt+'</td><td>'+(t.open.n+t.leeg+t.bv.n)+'</td></tr></tfoot></table></div>'
+    +'<p class="hulp" style="margin:8px 0 0">In elke cel: eenmalig bedrag + bedrag per maand.</p>'
+    +(t.bv.n?'<div class="nota"><b>'+t.bv.n+' post'+(t.bv.n===1?' stond':'en stonden')+' op “Via de BV”</b> uit de eerste versie van dit formulier ('+t.groepen.filter(g=>g.bv.n).map(g=>esc(g.titel.split(' · ')[0])+': '+g.bv.n).join(', ')+'). Kies daar nog of de kost over alle gebruikers of enkel over de oprichters verdeeld wordt. Per rubriek kan dat in één klik.</div>':'')
+    +(t.open.n?'<div class="nota">Bij '+t.open.n+' post'+(t.open.n===1?'':'en')+' staat een bedrag of opmerking maar nog geen keuze. Die bedragen zitten niet in de totalen hierboven.</div>':'')
     +(t.onleesbaar?'<div class="nota">'+t.onleesbaar+' bedrag'+(t.onleesbaar===1?' kon':'en konden')+' niet worden opgeteld (bijvoorbeeld een vork zoals 500-600). Frank ziet ze wel zoals je ze noteerde.</div>':'')
     +'</div>';
 
@@ -798,10 +820,17 @@ function tekenStappen(){
 function tekenBanner(){
   const el=$('status-banner');
   if(RO()){
-    el.innerHTML='<div class="banner ok"><div class="ruimte"><b>Verzonden naar Frank'+(state.verzondenOp?' op '+esc(datumTijd(state.verzondenOp)):'')+'.</b> Je invulling staat op slot. Wil je iets aanpassen? Open ze opnieuw en verstuur een bijgewerkte versie.</div></div>';
+    el.innerHTML='<div class="banner ok"><div class="ruimte"><b>Verzonden naar Frank'+(state.verzondenOp?' op '+esc(datumTijd(state.verzondenOp)):'')+'.</b> Je invulling staat op slot. Wil je nog iets aanpassen of aanvullen? Open ze dan opnieuw; als je klaar bent verstuur je een bijgewerkte versie.</div><button type="button" class="btn btn-groen" data-heropen="1">Opnieuw openen</button></div>';
   }else if(state.aantalVerzonden>0){
     el.innerHTML='<div class="banner info"><div class="ruimte">Je invulling staat opnieuw open. Frank heeft je vorige versie nog. Klik op <b>Opslaan en versturen</b> als je klaar bent met aanpassen.</div></div>';
   }else el.innerHTML='';
+  // Formulier v1.2: wie eerder "Via de BV" koos, moet daar nog de verdeling kiezen.
+  const nBv=totalen().bv.n;
+  if(nBv){
+    el.innerHTML+='<div class="banner info"><div class="ruimte"><b>Nieuw: per kostenpost kies je nu wie de kost draagt.</b> '+nBv+' van je posten '+(nBv===1?'stond':'stonden')+' op “Via de BV”. '
+      +(RO()?'Open je invulling opnieuw en kies daar':'Kies daar')+' <b>Alle gebruikers</b> of <b>Oprichters</b>; per rubriek kan dat in één klik met de knoppen rechtsboven de lijst.</div>'
+      +(RO()?'':'<button type="button" class="btn btn-ghost" data-goto="d4">Naar de kostenposten</button>')+'</div>';
+  }
 }
 function tekenBalk(){
   const i=SECTIES.findIndex(s=>s.id===actief);
@@ -868,6 +897,7 @@ function bijKlik(e){
   if(!t)return;
   if(t.hasAttribute('data-goto')){ga(t.getAttribute('data-goto'));return;}
   if(t.hasAttribute('data-verstuur')){vraagVersturen();return;}
+  if(t.hasAttribute('data-heropen')){heropen();return;}
   if(RO())return;
   if(t.hasAttribute('data-kz')){
     const rij=t.closest('.post');if(!rij)return;
@@ -876,7 +906,8 @@ function bijKlik(e){
     rij.className='post'+(nieuw?' is-'+nieuw:'');
     rij.querySelectorAll('.kz').forEach(b=>{const aan=b.getAttribute('data-kz')===nieuw;b.classList.toggle('aan',aan);b.setAttribute('aria-pressed',aan?'true':'false');});
     rij.querySelectorAll('.bedrag input').forEach(i=>{i.disabled=nieuw==='nvt';});
-    markeerVuil();return;
+    const hint=rij.querySelector('.kies-verdeling');if(hint)hint.remove();
+    markeerVuil();tekenBanner();return;
   }
   if(t.hasAttribute('data-add')){
     const p=t.getAttribute('data-add'),id=nieuwId();
@@ -894,8 +925,10 @@ function bijKlik(e){
   if(t.hasAttribute('data-alles')){
     const b=vindBlok(t.getAttribute('data-groep')),kz=t.getAttribute('data-alles');
     if(!b)return;
-    let n=0;rijenVan(b).forEach(r=>{const k=b.p+'.'+r.id+'.keuze';if(!v(k)){zet(k,kz);n++;}});
-    if(n){markeerVuil();tekenAlles();toast(n+' open post'+(n===1?'':'en')+' op "'+KEUZE_LABEL[kz]+'" gezet','info');}
+    // Open posten krijgen de keuze; posten die nog op het oude "Via de BV" staan enkel bij een verdeling.
+    const verdeling=kz==='allen'||kz==='oprichters';
+    let n=0;rijenVan(b).forEach(r=>{const k=b.p+'.'+r.id+'.keuze',cur=geldigeKeuze(v(k));if(!cur||(cur==='bv'&&verdeling)){zet(k,kz);n++;}});
+    if(n){markeerVuil();tekenAlles();toast(n+' post'+(n===1?'':'en')+' op "'+KEUZE_LABEL[kz]+'" gezet','info');}
     else toast('Alle posten in deze rubriek hebben al een keuze','info');
   }
 }
@@ -962,9 +995,10 @@ async function vraagVersturen(){
     return;
   }
   const t=totalen(),leeg=invulSecties().filter(s=>!aantalIngevuld(s.id));
-  const gekozen=t.bv.n+t.prive.n+t.nvt;
+  const gekozen=t.allen.n+t.oprichters.n+t.nietik.n+t.prive.n+t.nvt;
   let html='<p>Je invulling wordt opgeslagen en naar Frank gemaild. Daarna staat ze op slot; je kan ze wel opnieuw openen om iets aan te passen.</p><ul>'
     +'<li>'+gekozen+' van de '+t.posten+' kostenposten hebben een keuze.</li>'
+    +(t.bv.n?'<li><b>Verdeling nog te kiezen:</b> '+t.bv.n+' post'+(t.bv.n===1?'':'en')+' op “Via de BV” (alle gebruikers of enkel oprichters).</li>':'')
     +(leeg.length?'<li><b>Nog leeg:</b> '+leeg.map(s=>'deel '+esc(s.nr)+' ('+esc(s.kort.toLowerCase())+')').join(', ')+'.</li>':'<li>In elk deel staat iets ingevuld.</li>')
     +'</ul>';
   const ok=await vraag({titel:'Ben je zeker dat je klaar bent?',html:html,ja:'Ja, ik ben klaar: versturen',nee:'Nog niet, ik vul verder aan'});
@@ -1043,13 +1077,16 @@ function bouwRapport(){
   // Samenvatting
   h+='<h2 style="'+RS.h2+'">Samenvatting</h2>';
   h+=rTabel(['Kosten volgens de keuzes','Eenmalig','Per maand','Aantal posten'],[
-    ['Via de BV (centraal)',euro(t.bv.een),euro(t.bv.mnd),String(t.bv.n)],
-    ['Privé (eigen vennootschap)',euro(t.prive.een),euro(t.prive.mnd),String(t.prive.n)],
+    ['Verdelen over alle gebruikers',euro(t.allen.een),euro(t.allen.mnd),String(t.allen.n)],
+    ['Verdelen over de oprichters',euro(t.oprichters.een),euro(t.oprichters.mnd),String(t.oprichters.n)],
+    ['Ik draag niet bij',euro(t.nietik.een),euro(t.nietik.mnd),String(t.nietik.n)],
+    ['Privé (eigen vennootschap)',euro(t.prive.een),euro(t.prive.mnd),String(t.prive.n)]
+  ].concat(t.bv.n?[['Via de BV, verdeling nog te kiezen',euro(t.bv.een),euro(t.bv.mnd),String(t.bv.n)]]:[]).concat([
     ['Bedrag of opmerking zonder keuze',euro(t.open.een),euro(t.open.mnd),String(t.open.n)],
     ['Niet nodig','','',String(t.nvt)],
     ['Niet ingevuld','','',String(t.leeg)]
-  ],[1,2,3]);
-  tx+='\nSAMENVATTING\nVia de BV: '+euro(t.bv.een)+' eenmalig, '+euro(t.bv.mnd)+' per maand ('+t.bv.n+' posten)\nPrivé: '+euro(t.prive.een)+' eenmalig, '+euro(t.prive.mnd)+' per maand ('+t.prive.n+' posten)\nNiet nodig: '+t.nvt+' · zonder keuze: '+t.open.n+' · niet ingevuld: '+t.leeg+'\n';
+  ]),[1,2,3]);
+  tx+='\nSAMENVATTING\nAlle gebruikers: '+euro(t.allen.een)+' eenmalig, '+euro(t.allen.mnd)+' per maand ('+t.allen.n+' posten)\nEnkel oprichters: '+euro(t.oprichters.een)+' eenmalig, '+euro(t.oprichters.mnd)+' per maand ('+t.oprichters.n+' posten)\nIk draag niet bij: '+t.nietik.n+' posten\nPrivé: '+euro(t.prive.een)+' eenmalig, '+euro(t.prive.mnd)+' per maand ('+t.prive.n+' posten)\n'+(t.bv.n?'Via de BV, verdeling nog te kiezen: '+t.bv.n+' posten\n':'')+'Niet nodig: '+t.nvt+' · zonder keuze: '+t.open.n+' · niet ingevuld: '+t.leeg+'\n';
   h+='<div style="height:10px"></div>'+rTabel(['Verwachte omzet via MIND+'].concat(MOMENTEN.map(m=>m[1])),[
     ['Eigen raming per maand'].concat(MOMENTEN.map(m=>bedragTekst(v('d2.m.omzet.omzet.'+m[0]))||'—')),
     ['Berekend uit prestaties, per maand'].concat(MOMENTEN.map(m=>euro(o[m[0]].maand))),
@@ -1082,9 +1119,9 @@ function bouwRapport(){
         });
         rechts=[1,2,3,4,5];
       }else if(b.t==='posten'){
-        kop=['Post','Keuze','Eenmalig','Per maand','Opmerking'];
+        kop=['Post','Wie draagt de kost','Eenmalig','Per maand','Opmerking'];
         rijenVan(b).forEach(r=>{
-          const basis=b.p+'.'+r.id,kz=v(basis+'.keuze'),een=String(v(basis+'.een')).trim(),mnd=String(v(basis+'.mnd')).trim(),opm=String(v(basis+'.opm')).trim();
+          const basis=b.p+'.'+r.id,kz=geldigeKeuze(v(basis+'.keuze')),een=String(v(basis+'.een')).trim(),mnd=String(v(basis+'.mnd')).trim(),opm=String(v(basis+'.opm')).trim();
           if(kz||een||mnd||opm){
             const nvt=kz==='nvt';
             rijen.push([r.label||'(eigen post)',kz?KEUZE_LABEL[kz]:'nog te kiezen',nvt?'':bedragTekst(een),nvt?'':bedragTekst(mnd),opm]);
@@ -1182,6 +1219,7 @@ async function onLoggedIn(){
   $('panelen').addEventListener('change',bijInvoer);
   $('panelen').addEventListener('click',bijKlik);
   $('steps').addEventListener('click',bijKlik);
+  $('status-banner').addEventListener('click',bijKlik);
   $('btn-opslaan').addEventListener('click',()=>bewaar(false));
   $('btn-versturen').addEventListener('click',vraagVersturen);
   $('btn-heropen').addEventListener('click',heropen);
